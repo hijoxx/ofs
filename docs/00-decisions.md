@@ -13,6 +13,7 @@
 | D-006 | **Compilé avant exécution, jamais recompilé au runtime** : chaque tâche est épinglée à une version immuable | Acceptée | cycle PR → compile → version → activation | [09 §2](./09-topologie-et-desktop.md#2-conception-et-exécution--deux-espaces-deux-moments) |
 | D-007 | **Exécution sur les postes** (OFS Desktop / nœud local) ; **ADO et l'ERP servent de coordinateur** (file, claims, gates, points de reprise) ; un **relais d'événements sans état** pour Teams, Datadog, etc. | Proposée | le runtime central des docs 01, 02 et 09 devient optionnel ; à confirmer avant réécriture de ces docs | [09](./09-topologie-et-desktop.md) |
 | D-008 | **Centralisation progressive** selon les besoins : passerelle LLM et télémétrie (phase 2), méta-orchestrateur pour les programmes multi-métiers (phase 3), sur le même runtime placé sur un nœud toujours allumé | Proposée | « centraliser » = décision de placement, pas réécriture | [09](./09-topologie-et-desktop.md) |
+| D-010 | **Secteurs clients : services à la personne, avocats, experts-comptables.** La sensibilité des données (santé, secret professionnel) pilote le choix du fournisseur de modèle via la passerelle LLM ; aucune donnée réelle en test (jeux synthétiques) ; tout changement de calcul réglementaire passe par des tests de référence et une gate experte | Proposée | politiques P0 dédiées, 3 packs verticaux, veille réglementaire en flux de production ; à valider avec DPO, RSSI, juristes | [12](./12-catalogue-saas-250.md) |
 | D-009 | **Nom de travail « Usine »** (`usine` en CLI, `@usine/*`, `Usine.*`, codes `USN-xxx`) | Provisoire | remplaçable en une commande | toutes |
 
 ## Questions ouvertes
@@ -23,3 +24,5 @@
 4. **Volumes** : nombre d'événements par jour et pics par source.
 5. **Outils métier** : inventaire réel (formateur et autres), et licences (poste uniquement ou VM possibles).
 6. **Nom définitif** de la plateforme.
+7. **HDS et fournisseurs de modèles** : quels fournisseurs sont acceptables pour les données de santé (SAP) et pour les données couvertes par le secret professionnel ?
+8. **Accès support aux données client** : procédure actuelle d'autorisation par le cabinet ou la structure.

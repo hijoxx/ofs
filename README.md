@@ -24,4 +24,4 @@ Plateforme **interne** d'orchestration d'agents : chaque personne et chaque équ
 | [07 — Sources d'entrée](./docs/07-sources-entree.md) | Datadog, Teams, ERP, ADO… : pipeline d'ingestion, CloudEvents, connecteur déclaratif CEL, anti-bruit, sécurité |
 | [08 — Outils et artefacts](./docs/08-outils-et-artefacts.md) | Outils métier en 5 niveaux d'intégration, où ils tournent, artefacts lourds, exemple du formateur |
 | [09 — Topologie et Usine Desktop](./docs/09-topologie-et-desktop.md) | Une app pour tous, des flux par personne ; conception vs exécution ; central vs local ; app desktop ; profils `server` / `local` |
-| [12 — Catalogue pour un SaaS de 250 personnes](./docs/12-catalogue-saas-250.md) | Environ 110 briques par métier et par vague de déploiement, programmes transverses, qui maintient quoi |
+| [12 — Catalogue pour un SaaS de 250 personnes](./docs/12-catalogue-saas-250.md) | Services à la personne, avocats, experts-comptables : contraintes des secteurs, environ 130 briques par métier et par vague, packs verticaux, programmes réglementaires, qui maintient quoi |

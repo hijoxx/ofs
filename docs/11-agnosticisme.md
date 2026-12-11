@@ -15,7 +15,7 @@ Un test d'architecture (NetArchTest côté C#, dependency-cruiser côté TS) vé
 
 | Couche | Port | Adapters envisagés | Ce qui doit rester vrai si on change |
 |---|---|---|---|
-| Fournisseur de modèle | `IModelGateway` (passerelle LLM) | Anthropic, Azure OpenAI, Mistral, modèle hébergé en interne | budgets, journaux et quotas inchangés |
+| Fournisseur de modèle | `IModelGateway` (passerelle LLM) | Anthropic, Azure OpenAI, Mistral, modèle hébergé en interne | budgets, journaux et quotas inchangés ; **routage par niveau de sensibilité** (`public`, `interne`, `donnees-client`, `sante`) vers les seuls fournisseurs autorisés pour ce niveau (doc 12 §2) |
 | Harness d'agent | `Harness` (TS) | Claude Code, Codex, Gemini CLI, harness maison | transcript **normalisé**, donc scorers et benchmarks comparables |
 | Exécution | `IRunnerDriver` | poste (nœud local), Docker, Kubernetes, VM | même image et même environnement pour un run donné |
 | Sources de vérité | `ISourceOfTruthConnector` | Azure DevOps, ERP interne, Jira… | modèle pivot inchangé, briques génériques inchangées |
