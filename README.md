@@ -13,3 +13,4 @@ Conventions de code identiques au projet **WOW** : C# / .NET 10 en hexagonal + D
 | [03 — Toolchain TypeScript + Effect](./docs/03-toolchain-typescript-effect.md) | Packages, Factory IR (contrat TS ↔ C#), compilateur hexagonal en Effect, Run Agent et harnesses, front |
 | [04 — Métiers](./docs/04-metiers.md) | Adapter la factory à chaque métier : packs, overlays, paramètres, politiques, plugins, généralisation des concepts « code » |
 | [05 — Roadmap](./docs/05-roadmap.md) | Liste d'implémentation en 10 lots avec leur definition of done |
+| [06 — Orchestrateur modulaire « IKEA »](./docs/06-orchestrateur-modulaire.md) | Catalogue de briques, modèle pivot et sockets typés, recettes à slots, atelier d'assemblage (canvas, YAML, assistant), connecteurs vers les sources de vérité (Azure DevOps, ERP) |

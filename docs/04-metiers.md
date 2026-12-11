@@ -1,5 +1,7 @@
 # 04 — Rendre la factory adaptable par métier (packs, overlays, plugins)
 
+> Les « packs » de ce document sont généralisés en **briques** dans [06 — Orchestrateur modulaire](./06-orchestrateur-modulaire.md) : un pack correspond à une brique `step` ou `recipe`.
+
 ## 1. Le constat
 
 OFS v0.1 est **orienté logiciel** dans quelques champs : `repositories` est obligatoire, `codeForges`, l'énumération `workerRole` (`triage | spec | implement | review | verify`), et les exemples de sorties (« URL de PR »). En revanche, **toutes les abstractions de fond sont génériques** :
