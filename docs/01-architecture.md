@@ -1,35 +1,36 @@
-# 01 — Architecture d'un runtime Open Factory Spec
+# 01 — Architecture de la plateforme Usine
 
-> Référence : [warpdotdev/open-factory-spec](https://github.com/warpdotdev/open-factory-spec) `v0.1`.
-> Ce document propose l'architecture d'un **runtime compatible OFS** : ce qui lit un dépôt `factory.yaml` + `workers/` + `automations/` + … et l'exécute.
+> **Usine** (nom de travail, [D-009](./00-decisions.md)) est la plateforme interne d'orchestration d'agents : elle lit des **flux** décrits dans **notre propre format** ([10 — Spécification](./10-specification.md)) et les exécute.
+> Elle s'inspire de l'Open Factory Spec sans en dépendre ([D-001](./00-decisions.md)).
+>
+> ⚠️ Ce document décrit le runtime **en profil serveur** (control plane central). La décision [D-007](./00-decisions.md) propose de faire du **local-first** (exécution sur les postes, ADO et l'ERP comme coordinateur) l'architecture par défaut : les mêmes composants y deviennent des adapters (cf. [09](./09-topologie-et-desktop.md)). À confirmer avant réécriture.
 
-## 1. Ce que la spec définit (et ce qu'elle laisse ouvert)
+## 1. Ce que fixe notre modèle, et ce que le runtime doit fournir
 
-La spec décrit le **quoi** (déclaratif, versionné dans Git), jamais le **comment** (l'infra). Tout ce qu'elle ne fixe pas est à nous :
+Le modèle décrit le **quoi** (déclaratif, versionné dans Git), jamais le **comment** (l'infra) :
 
-| Défini par la spec | Laissé au runtime (donc à concevoir ici) |
+| Fixé par le modèle ([10](./10-specification.md)) | Fourni par le runtime (conçu ici) |
 |---|---|
-| Arborescence, identité par chemin, frontmatter YAML + corps Markdown | Parsing robuste, cache, diff entre versions |
-| Héritage `workerDefaults → worker → automation`, et `scorerDefaults → scorer` | Le moteur de résolution et la forme compilée (IR) |
-| Graphe Blueprint : stages, `to` conditionnels en langage naturel, gates humaines, scopes imbriqués | Le moteur d'exécution durable, l'évaluation des transitions, la reprise après une gate |
-| Automations : `provider` / `event` / `filter` / `schedule.cron` | Les catalogues de providers, d'events et de clés de filtre |
-| Runners : OS, arch, image, `instanceShape`, `setupCommands` | Le provisioning des sandboxes, le pooling, le scaling |
-| Secrets **par nom**, `networkPolicy`, `cloudProviders` (WIF GCP, AWS role) | Le coffre de secrets, le proxy d'egress, la fédération d'identité |
-| Scorers (LLM-as-a-judge, labels, `passingScore`, `samplingRate`) | L'échantillonnage, le stockage des scores, l'analytics |
-| Benchmarks (matrice `configurations` × `tasks` épinglées sur SHA) | L'orchestration des essais, le calcul coût / qualité / latence |
-| Extensions `x-*` partout | **Notre espace pour la variabilité par métier** (voir [04-metiers.md](./04-metiers.md)) |
+| Arborescence des dépôts, identité par chemin, YAML + Markdown à en-tête | Parsing robuste, cache, diff entre versions |
+| Héritage des réglages (défauts du métier → flux → worker → surcharge locale) | Le moteur de résolution et le modèle canonique compilé |
+| Blueprint : étapes, transitions en langage naturel, gates, scopes imbriqués, slots | L'exécution durable, l'évaluation des transitions, la reprise après une gate |
+| Briques `source` : réception, normalisation, filtres, agrégation | Le relais ou l'ingress, la déduplication, le routage |
+| Briques `runner` et `tool` : OS, image, ressources, exigences de placement | Le provisioning, le placement (poste, pool, cloud), le scaling |
+| Secrets **par nom**, politique réseau, effets déclarés, politiques | Le coffre, le proxy d'egress, la fédération d'identité, l'application des politiques |
+| Scorers (labels, seuil, échantillonnage) et benchmarks épinglés sur commit | L'échantillonnage, le stockage des scores, l'analytics, l'orchestration des essais |
+| Extensions `x-*` | Ignorées par le runtime (expérimentations locales) |
 
-Principe directeur : **le runtime ne consomme jamais les fichiers bruts**. Il consomme une **Factory IR**, une représentation compilée, validée, résolue et immuable, adressée par hash de contenu.
+Principe directeur : **le runtime ne consomme jamais les fichiers bruts**. Il consomme le **modèle canonique** compilé, validé, résolu et immuable, identifié par un hash.
 
 ## 2. Vue d'ensemble : 4 plans
 
 ```mermaid
 flowchart TB
-  subgraph SPEC["① Spec plane (toolchain, offline + CI)"]
-    GIT[(Dépôt factory<br/>Git)] --> PARSE[Parser<br/>YAML/frontmatter]
-    PARSE --> VALID[Validator<br/>JSON Schema + invariants §5]
-    VALID --> RESOLVE[Resolver<br/>héritage §4 + packs métier]
-    RESOLVE --> IR[(Factory IR<br/>immuable, hashée)]
+  subgraph SPEC["① Plan de compilation (toolchain, offline + CI)"]
+    GIT[(Dépôts flux + catalogue<br/>Git)] --> PARSE[Parser<br/>YAML/frontmatter]
+    PARSE --> VALID[Validator<br/>JSON Schema + invariants USN]
+    VALID --> RESOLVE[Resolver<br/>briques + héritage]
+    RESOLVE --> IR[(Modèle canonique<br/>immuable, hashé)]
   end
 
   subgraph CTRL["② Control plane (stateful, durable)"]
@@ -78,7 +79,7 @@ flowchart TB
 
 ### Pourquoi ce découpage
 
-- **Spec plane** : pur, déterministe, sans réseau. Il tourne en CI sur chaque PR de la factory (« terraform plan » des agents).
+- **Plan de compilation** : pur, déterministe, sans réseau. Il tourne en CI sur chaque PR de la factory (« terraform plan » des agents).
 - **Control plane** : décide quoi exécuter et dans quel ordre. Peu de CPU, beaucoup d'état. On le scale par partitionnement (par tenant / factory).
 - **Data plane** : exécute les runs dans des sandboxes jetables. Beaucoup de CPU et de RAM, aucun état durable. On le scale horizontalement par pools de runners.
 - **Evaluation plane** : asynchrone et découplé. Il lit les transcripts et ne bloque jamais l'exécution.
@@ -105,7 +106,7 @@ erDiagram
 
 | Entité | Rôle | Remarques |
 |---|---|---|
-| `FactoryVersion` | Un commit du dépôt factory, compilé | Clé = `(factoryId, gitSha)` + `irHash`. **Chaque Task épingle sa version** : un changement de factory n'affecte jamais une tâche en cours. |
+| `FlowVersion` | Un commit du dépôt du flux, compilé | Clé = `(flowId, gitSha)` + `modelHash`. **Chaque tâche épingle sa version** : un changement de flux n'affecte jamais une tâche en cours. |
 | `Event` | Livraison entrante normalisée | Déduplication par `deliveryIdHeader` (webhooks) ou par l'id natif du provider. |
 | `Task` | Unité logique de travail (« corriger ce bug ») | Racine de l'arbre ; cible de `scopeMode: task`. |
 | `Run` | Une session d'agent dans une sandbox | `worker`, `harness`, `model`, `runner` résolus. Parent/enfant pour les child runs. |
@@ -122,51 +123,36 @@ Run:   pending → provisioning → preparing_workspace → running → finalizi
 Gate:  open → answered(answer) | expired | escalated
 ```
 
-## 4. Spec plane : la toolchain
+## 4. Plan de compilation : la toolchain
 
 ### 4.1 Pipeline de compilation
 
 ```text
-load(tree) → parse → validateSchemas → validateInvariants → resolvePacks → resolveInheritance → lowerBlueprint → emit IR (+ hash)
+load → parse → validateSchemas → resolveBricks (usine.lock) → compose (namespaces, slots, extension points)
+     → validateInvariants → resolveInheritance → lowerBlueprint → emit (modèle canonique + modelHash)
 ```
 
-1. **load** : lecture de l'arbre sans suivre les symlinks (§2), normalisation CRLF → LF (§3).
-2. **parse** : YAML strict (**clés dupliquées = erreur**, §3) ; séparation frontmatter / corps pour `worker.md`, `automation.md`, `scorer.md`.
-3. **validateSchemas** : JSON Schema 2020-12 (Ajv) avec les schémas officiels vendorisés et versionnés.
-4. **validateInvariants** : tout ce que le JSON Schema ne peut pas exprimer. Chaque invariant est une règle nommée avec un code d'erreur stable :
-   - `OFS-W001` exactement un `workerRole: foreman` ;
-   - `OFS-W002` `spawnableBy` interdit si un `blueprint` existe ; noms existants sinon ;
-   - `OFS-R001` tout `runner` référencé existe dans `runners/` ;
-   - `OFS-F001` `requiredRepos` ⊂ `repositories`, `codeForge` obligatoire si plusieurs forges ;
-   - `OFS-B001` noms de stages uniques globalement, différents de `start`, `end` et `foreman` ;
-   - `OFS-B002` `end` atteignable depuis `start` dans chaque scope ;
-   - `OFS-B003` containment des workers acyclique, foreman jamais staffé dans un scope imbriqué ;
-   - `OFS-B004` `prompt.file` existe et reste dans la racine ;
-   - `OFS-A001` automation `stage` ⇒ blueprint existant et pas d'overrides par run ;
-   - `OFS-A002` au plus un schedule inline sans `name` ;
-   - `OFS-S001` labels de scorer : au moins 2, valeurs uniques, au moins un label ≥ `passingScore` et au moins un < `passingScore` ;
-   - `OFS-K001` chaque task listée dans `suite.yaml` a son fichier et réciproquement, SHA sur 40 caractères hexadécimaux ;
-   - … (une règle par phrase normative MUST de SPEC.md).
-5. **resolveInheritance** : application stricte du §4 :
-   - champ omis → hérite ; `null` → hérite pour `model`, `runner`, `networkPolicy` et `harness.type`, mais **efface** pour `harness.reasoningLevel` et `harness.auth` ;
-   - `secrets` et `mcpServers` → **remplacement total** (pas de merge), `[]` / `{}` effacent ;
-   - `requiredRepos` d'une automation → **additif** à celui du worker ;
-   - `model` ⇒ harness par défaut du runtime ; `model` et `harness` mutuellement exclusifs ;
-   - skills : `workers/<n>/skills/**` l'emporte sur `skills/**` en cas de collision de nom.
-6. **lowerBlueprint** : transformation du graphe en machine à états exécutable (voir §5.3), avec pour chaque stage le mode *inline* ou *child run* pré-calculé.
-7. **emit** : IR JSON canonique (clés triées) → `irHash = sha256(...)`. Deux arbres équivalents donnent le même hash.
+1. **load** : lecture des dépôts sans suivre les liens symboliques, normalisation CRLF → LF ([10 §4](./10-specification.md#4-formats-de-fichiers)).
+2. **parse** : YAML strict (**clés dupliquées = erreur**) ; séparation en-tête / corps pour `worker.md`, `rubric.md` et les prompts.
+3. **validateSchemas** : JSON Schema 2020-12 (Ajv) de notre format, versionné avec lui.
+4. **resolveBricks** : résolution semver des `use:` dans le catalogue, figée dans `usine.lock`.
+5. **compose** : espaces de noms, montage des slots, surcharges limitées aux points d'extension ([10 §6](./10-specification.md#6-composition)).
+6. **validateInvariants** : tout ce que le JSON Schema ne peut pas exprimer, une règle nommée par invariant avec un code stable (`USN-F001`, `USN-B002`, `USN-K101`…, liste en [10 §8](./10-specification.md#8-invariants-extrait-codes-stables)), revérifiée **après** composition.
+7. **resolveInheritance** : règles de [10 §7](./10-specification.md#7-héritage-des-réglages) (hériter, effacer, remplacer, additionner, ombrer), avec provenance de chaque valeur.
+8. **lowerBlueprint** : transformation du graphe en machine à états exécutable, avec pour chaque étape le mode *en ligne* ou *run enfant* précalculé.
+9. **emit** : modèle canonique JSON (clés triées) → `modelHash = sha256(...)`. Deux flux équivalents donnent le même hash.
 
 ### 4.2 Produits de la toolchain
 
 | Produit | Usage |
 |---|---|
-| `ofs validate` | CI de la factory, pre-commit |
-| `ofs plan --against <ref>` | Diff **sémantique** entre deux versions résolues (« le worker `implement` passe de sonnet à opus, perd le secret X, gagne l'egress vers Y ») |
-| `ofs graph` | Rendu Mermaid / SVG du blueprint (comme le visualiseur de Warp) |
-| `ofs explain worker implement` | Configuration effective + provenance de chaque champ (« `runner` vient de `factory.yaml:workerDefaults` ») |
-| LSP / extension VS Code | Autocomplétion via les schémas, diagnostics à partir des codes `OFS-*` |
-| GitHub Action | `validate` + `plan` commentés sur la PR, + benchmark optionnel (voir §8) |
-| Suite de conformité | Fixtures `valid/` et `invalid/` : **la** référence pour tout runtime tiers |
+| `usine validate` | CI de la factory, pre-commit |
+| `usine plan --against <ref>` | Diff **sémantique** entre deux versions résolues (« le worker `implement` passe de sonnet à opus, perd le secret X, gagne l'egress vers Y ») |
+| `usine graph` | Rendu Mermaid / SVG du blueprint |
+| `usine explain worker implement` | Configuration effective + provenance de chaque champ (« `runner` vient de `flux.yaml:defaults` ») |
+| LSP / extension VS Code | Autocomplétion via les schémas, diagnostics à partir des codes `USN-*` |
+| Pipeline ADO | `validate` + `plan` commentés sur la PR, + benchmark ciblé (voir §8) |
+| Fixtures de conformité | `valid/` et `invalid/` par règle : la référence exécutable du format |
 
 ## 5. Control plane
 
@@ -178,9 +164,9 @@ Cron ──► Scheduler ──────────────────�
 ```
 
 - **Ingress** : un endpoint par `webhooks/<name>.yaml` (`/hooks/{tenant}/{factory}/{name}`), plus les connecteurs natifs (GitHub/GitLab App, Slack, Linear, Jira, …). L'authentification se fait **avant** toute écriture, et la vérification de signature passe par un registre de `SignatureScheme` (`sentry`, `stripe`, `github`, …).
-- **Normalisation** : chaque provider produit un `NormalizedEvent { provider, event, deliveryId, occurredAt, attributes, payload }`. Les clés de `filter` s'évaluent sur `attributes` (sémantique AND, clés absentes = joker, comme dans la spec).
+- **Normalisation** : chaque provider produit un `NormalizedEvent { provider, event, deliveryId, occurredAt, attributes, payload }`. Les clés de `filter` s'évaluent sur `attributes` (sémantique AND, clés absentes = joker).
 - **Idempotence** : `(provider, deliveryId)` unique, avec une fenêtre de déduplication.
-- **Scheduler** : crons en **UTC** (§5.4) et leader-élu (un seul tick par schedule), avec rattrapage configurable des ticks manqués.
+- **Scheduler** : crons en **UTC** et leader-élu (un seul tick par schedule), avec rattrapage configurable des ticks manqués.
 - **Matcher** : index `provider/event → automations` par `FactoryVersion` active. Une automation produit une `Task` qui cible soit un worker (le foreman par défaut), soit un `stage`.
 
 ### 5.2 Task Orchestrator (exécution durable)
@@ -196,7 +182,7 @@ Temporal reste une option si les workflows deviennent très nombreux et complexe
 
 ### 5.3 Blueprint Engine
 
-Point clé de la spec : **les transitions sont en langage naturel et c'est le worker du scope qui choisit**. Le moteur ne « décide » pas, il **contraint et enregistre**.
+Point clé du modèle : **les transitions sont en langage naturel et c'est le worker du scope qui choisit**. Le moteur ne « décide » pas, il **contraint et enregistre**.
 
 Mécanisme proposé : le worker du scope reçoit des **outils de contrôle** injectés par le runtime (via un serveur MCP interne) :
 
@@ -210,14 +196,14 @@ Mécanisme proposé : le worker du scope reçoit des **outils de contrôle** inj
 
 - **Inline vs child run** : pré-calculé à la compilation (`stage.worker == scope.worker` ⇒ inline). Un child run reçoit `inputs` comme contexte et renvoie `outputs` comme résultat structuré.
 - **Scopes imbriqués** : pile de scopes ; `end` dans un scope rend la main au scope parent.
-- **Flexibilité voulue par la spec** : le foreman *peut* dévier, par exemple sauter une étape sur demande explicite. On l'autorise par une arête « hors graphe » journalisée comme **déviation**, et une politique décide `allow | warn | deny` par factory (`x-ofs.blueprint.deviations`).
+- **Flexibilité voulue** : le foreman *peut* dévier, par exemple sauter une étape sur demande explicite. On l'autorise par une arête « hors graphe » journalisée comme **déviation**, et une politique décide `allow | warn | deny` par factory (`blueprint.deviations`).
 - **Option d'évaluation assistée** : pour des arêtes à fort enjeu, un `TransitionEvaluator` secondaire (petit modèle) peut vérifier la cohérence `outputs ⇒ when`, puis signaler ou bloquer.
 
 ### 5.4 Gate Service
 
-- Une gate ouverte devient une `GateRequest` routée vers un **canal** (Slack, UI web, issue tracker, e-mail) selon `x-ofs.gates.<name>.channel` ou une politique par défaut.
+- Une gate ouverte devient une `GateRequest` routée vers un **canal** (Slack, UI web, issue tracker, e-mail) selon `gates.<name>.channel` ou une politique par défaut.
 - La réponse est validée contre `outputs` (texte libre en v0.1 ; enum ou JSON Schema via extension), puis le workflow reprend.
-- Timeouts, relances et escalade (`expired → escalated`) ; RBAC : qui a le droit de répondre (`x-ofs.gates.<name>.approvers`).
+- Timeouts, relances et escalade (`expired → escalated`) ; RBAC : qui a le droit de répondre (`gates.<name>.approvers`).
 
 ### 5.5 Policy Engine
 
@@ -255,7 +241,7 @@ Mécanisme proposé : le worker du scope reçoit des **outils de contrôle** inj
 
 ### 6.3 Harness adapters
 
-Un harness = un agent (Claude Code, Codex, Gemini CLI, Oz, Pi, …). L'adapter traduit la config OFS vers l'outil :
+Un harness = un agent (Claude Code, Codex, Gemini CLI, Oz, Pi, …). L'adapter traduit la configuration compilée vers l'outil :
 
 - `model` / `reasoningLevel` → flags ou SDK de l'outil ;
 - `auth.source: secret | environment` → injection de la clé ou des creds ambiants ;
@@ -275,7 +261,7 @@ Un harness = un agent (Claude Code, Codex, Gemini CLI, Oz, Pi, …). L'adapter t
 ### 7.1 Scorers
 
 - Après chaque run ou stage ou tâche terminé·e, tirage selon `samplingRate` (déterministe : `hash(runId, scorerName) mod 100`), ce qui donne un échantillonnage reproductible.
-- Le juge tourne avec `scorerDefaults` (jamais le `model` des workers, §4), dans un runner dédié, avec le transcript, les artefacts et la rubrique.
+- Le juge tourne avec son propre modèle (jamais celui des workers évalués), dans un runner dédié, avec le transcript, les artefacts et la rubrique.
 - Sortie contrainte : un `label` parmi `labels` + justification ; `passed = score ≥ passingScore`.
 - Stockage indexé par `(scorerName, scorerVersionHash, factoryVersion, worker, stage)`, ce qui permet de comparer avant et après un changement de prompt.
 
@@ -299,19 +285,19 @@ C'est la promesse « factory as code » : **toute amélioration est une PR mesur
 
 - **Registry** : chaque push sur la branche suivie compile une `FactoryVersion`. Les branches et PR produisent des versions **preview** utilisables en benchmark ou en exécution manuelle.
 - **Pinning** : une tâche garde sa version jusqu'au bout (un blueprint qui change en pleine gate ne casse rien).
-- **Canary** : `x-ofs.rollout: { strategy: canary, percent: 10 }`. Les nouvelles tâches sont routées par hash, et les scores sont comparés automatiquement. Rollback = revenir au SHA précédent.
+- **Canary** : `rollout: { strategy: canary, percent: 10 }`. Les nouvelles tâches sont routées par hash, et les scores sont comparés automatiquement. Rollback = revenir au SHA précédent.
 - **Gating CI** : une PR qui modifie `workers/implement/**` déclenche le benchmark dont la `stage`/`worker` correspond ; régression > seuil ⇒ check rouge.
 
 ## 9. Scalabilité
 
 | Axe | Mécanisme |
 |---|---|
-| **Débit d'événements** | `Ofs.Ingress.Api` stateless derrière un LB ; RabbitMQ (quorum queues, routage par `tenantId/factoryId`), Kafka si le volume l'exige |
+| **Débit d'événements** | `Usine.Ingress.Api` stateless derrière un LB ; RabbitMQ (quorum queues, routage par `tenantId/factoryId`), Kafka si le volume l'exige |
 | **Nombre de tâches concurrentes** | Agrégats en snapshot dans Postgres (partitionné par tenant) ; consumers RabbitMQ stateless, scalés horizontalement |
 | **Exécution** | Pools de runners autoscalés sur la profondeur de queue par pool ; warm pools ; spot/preemptible pour les benchmarks |
 | **Coût LLM** | Rate limiting et budgets par tenant, factory, worker ; routage de modèles ; cache de prompts ; scorers sur petits modèles + échantillonnage |
 | **Multi-tenant** | Isolation logique (ACL, clés) + physique optionnelle (cluster dédié) ; quotas ; fairness (WFQ) entre tenants dans les queues |
-| **Multi-région** | Control plane par région, données résidentes (`x-ofs.residency`) ; runners au plus près des repos et des données |
+| **Multi-région** | Control plane par région, données résidentes (`residency`) ; runners au plus près des repos et des données |
 | **Organisationnel** | Une factory **par équipe ou domaine**, des **packs** partagés (voir [04-metiers.md](./04-metiers.md)) et un **catalogue** interne de factories et de packs |
 
 Ordres de grandeur visés pour une v1 « entreprise » : 10³ factories, 10⁴ tâches par jour, 10³ runs concurrents. Le goulot réel est le **coût LLM et la capacité des sandboxes**, pas le control plane.
@@ -325,7 +311,7 @@ Ordres de grandeur visés pour une v1 « entreprise » : 10³ factories, 10⁴ t
 | Messaging | RabbitMQ + Outbox (un dispatcher par contexte) |
 | Orchestration locale / observabilité | .NET Aspire + OpenTelemetry (ServiceDefaults) |
 | Spec toolchain, CLI, LSP, Run Agent | **TypeScript + Effect** (Schema, Context.Tag, Layer, TaggedError), npm workspaces + turbo |
-| Front | React + Vite + `@wow/ui-library`, `@wow/i18n`, `@wow/effect-react` (ou leurs équivalents `@ofs/*`) |
+| Front | React + Vite + `@wow/ui-library`, `@wow/i18n`, `@wow/effect-react` (ou leurs équivalents `@usine/*`) |
 | Transcripts et artefacts | Object storage S3 (MinIO en local) ; analytics ClickHouse ou TimescaleDB (déjà utilisé par WOW) |
 | Sandboxes | Docker (dev) → Kubernetes + gVisor/Kata → Firecracker ; runners self-hosted en pull |
 | Secrets | Vault / cloud secret managers derrière `ISecretBroker` |

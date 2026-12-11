@@ -11,7 +11,7 @@
 | **Conversations** | Teams (mention du bot, canal surveillé), Slack, e-mail | moyen, intention floue | détecter une **demande** (mention, commande, intention classée) ; répondre dans le fil |
 | **Travail / sources de vérité** | Azure DevOps, ERP interne, Jira, outil support | faible à moyen, structuré | déclencheurs directs (changement d'état, création, tag) avec **claim** (doc 06 §6.2) |
 | **Documents** | SharePoint, OneDrive, wiki ADO, GED | faible | déclencheurs sur dépôt ou modification de document ; contexte pour les agents |
-| **Temps** | cron, fin de mois, fenêtres de clôture | planifié | `schedule.cron` OFS (UTC) |
+| **Temps** | cron, fin de mois, fenêtres de clôture | planifié | brique `source/schedule` (cron UTC) |
 
 **Règle de coût** : un **signal** ne doit jamais lancer directement un agent coûteux. Il passe par l'agrégation, puis soit par un worker de triage léger (petit modèle), soit par une matérialisation dans la source de vérité (un work item ADO « Incident »), qui elle déclenche l'orchestrateur.
 
@@ -19,7 +19,7 @@
 
 ```mermaid
 flowchart LR
-  subgraph IN["Ofs.Ingress.Api (stateless)"]
+  subgraph IN["Usine.Ingress.Api (stateless)"]
     R[Réception<br/>push / pull / subscription] --> A[Authentification<br/>token, signature, OAuth, mTLS]
   end
   A --> RAW[(Journal brut<br/>rétention + rejeu)]
@@ -30,17 +30,17 @@ flowchart LR
   C --> E[Enrichissement<br/>lien vers l'entité pivot]
   E --> M[Routage<br/>automations de N orchestrateurs]
   M --> CL[Claim]
-  CL --> T[Task OFS]
+  CL --> T[Tâche Usine]
   N -. échec de mapping .-> DLQ[(Dead letter<br/>+ alerte de dérive de schéma)]
 ```
 
 | Étape | Détail |
 |---|---|
 | **Réception** | trois modes : *push* (webhook), *pull* (polling ou curseur, typiquement pour l'ERP), *subscription* (abonnement avec renouvellement, typiquement Microsoft Graph pour Teams) |
-| **Authentification** | avant toute écriture ; modes OFS `token`, `url-token` et `signature` (`webhooks/*.yaml`), plus OAuth / mTLS pour les sources tirées |
+| **Authentification** | avant toute écriture ; modes `token`, `url-token` et `signature` (section `reception` des briques `source`), plus OAuth / mTLS pour les sources tirées |
 | **Journal brut** | chaque livraison est stockée telle quelle (rétention configurable par source et redaction PII). Cela sert au **rejeu** (nouvelle version d'orchestrateur en mode shadow sur les vrais événements de la semaine) et aux **benchmarks** |
 | **Normalisation** | conversion vers une enveloppe commune (§3), déclarative pour la plupart des sources (§4) |
-| **Dédup** | `(source, deliveryId)` ; `deliveryIdHeader` OFS pour les webhooks |
+| **Dédup** | `(source, deliveryId)` ; `deliveryIdHeader` pour les webhooks |
 | **Agrégation** | `groupBy` (ex. `monitor_id`) + fenêtre (ex. 5 min) : une tempête de 500 alertes devient 1 événement « 500 occurrences » |
 | **Corrélation** | `correlationKey` (ex. service + fenêtre de temps, id d'objet ERP) : Datadog + Sentry + message Teams sur le même incident donnent **une** tâche, enrichie au fil de l'eau |
 | **Enrichissement** | rattachement à une entité pivot existante (`WorkItem` ADO lié, `BusinessRecord` ERP) |
@@ -64,20 +64,20 @@ On ne réinvente pas le format : **CloudEvents 1.0**, avec quelques extensions.
   "datacontenttype": "application/json",
   "data": { "…": "payload d'origine (ou référence au journal brut)" },
 
-  "ofstenant": "acme",
-  "ofssourcebrick": "source/datadog@1.4.0",
-  "ofsseverity": "high",
-  "ofscorrelationkey": "payments-api:2026-12-11T09",
-  "ofsgroupcount": 37,
-  "ofstrust": "system",
-  "ofsattributes": { "service": "payments-api", "env": "prod", "monitorId": "123456", "tags": ["team:pay"] },
-  "ofsentityref": "ado:WorkItem/4521"
+  "usinetenant": "acme",
+  "usinesourcebrick": "source/datadog@1.4.0",
+  "usineseverity": "high",
+  "usinecorrelationkey": "payments-api:2026-12-11T09",
+  "usinegroupcount": 37,
+  "usinetrust": "system",
+  "usineattributes": { "service": "payments-api", "env": "prod", "monitorId": "123456", "tags": ["team:pay"] },
+  "usineentityref": "ado:WorkItem/4521"
 }
 ```
 
-- `type` correspond à l'`event` OFS et le préfixe source au `provider` OFS : les automations restent 100 % conformes (`provider: datadog`, `event: monitor.triggered`).
-- Les `filter` OFS s'évaluent sur `ofsattributes` (sémantique AND, clés absentes = joker, conforme à la spec).
-- `ofstrust` (`system | internal-user | external`) : niveau de confiance du contenu, injecté dans le contexte de l'agent (§7).
+- `type` correspond à l'`event` déclaré par la brique `source` et le préfixe au système (`datadog`, `monitor.triggered`).
+- Les filtres s'évaluent sur `usineattributes` (sémantique AND, clés absentes = joker).
+- `usinetrust` (`system | internal-user | external`) : niveau de confiance du contenu, injecté dans le contexte de l'agent (§7).
 
 ## 4. Ajouter une source sans code : le connecteur déclaratif
 
@@ -85,12 +85,13 @@ On ne réinvente pas le format : **CloudEvents 1.0**, avec quelques extensions.
 
 ```yaml
 # bricks/source/datadog/source.yaml
-x-ofs-source: "1"
+usine: "0.1"
+kind: source
 id: source/datadog
 family: signal
 reception:
   mode: push
-  webhook:                       # compilé en webhooks/datadog.yaml (OFS)
+  webhook:                       # authentification de l'endpoint du relais
     authMode: token
     secretName: DATADOG_WEBHOOK_TOKEN
     deliveryIdHeader: X-Datadog-Delivery-Id   # header personnalisé défini dans le template Datadog
@@ -124,7 +125,7 @@ read:                            # outils pour les agents (enquête)
 trust: system
 ```
 
-Le compilateur produit les fichiers OFS standards (`webhooks/datadog.yaml`, triggers d'automations) et le runtime charge les règles de normalisation. **Ajouter une source = PR sur le catalogue de briques**, sans redéploiement.
+Le compilateur intègre la brique au modèle canonique (endpoint, déclencheurs) et le relais ou l'ingress charge les règles de normalisation. **Ajouter une source = PR sur le catalogue de briques**, sans redéploiement.
 
 ## 5. Les 20 % qui demandent du code : le SDK de source
 
@@ -137,10 +138,10 @@ public interface IInboundSource
     SourceId Id { get; }
     ReceptionMode Mode { get; }                     // Push | Pull | Subscription
 
-    // Push : appelé par Ofs.Ingress.Api après authentification
+    // Push : appelé par Usine.Ingress.Api après authentification
     Result<IReadOnlyList<RawDelivery>> Accept(InboundHttpRequest request);
 
-    // Pull : appelé par Ofs.Scheduler, curseur persisté par le runtime
+    // Pull : appelé par Usine.Scheduler, curseur persisté par le runtime
     Task<Result<PullBatch>> Pull(SourceCursor cursor, CancellationToken ct);
 
     // Subscription : création + renouvellement avant expiration
@@ -174,7 +175,7 @@ Teams joue **deux rôles** :
 | **Entrée conversationnelle** | **bot Teams** (Bot Framework / Teams SDK) : `@Factory corrige le bug 4521` en canal ou en chat, ou commande | le plus simple et le plus explicite : l'intention est claire et l'utilisateur est identifié (Entra ID) |
 | **Surveillance de canal** (optionnel) | **Microsoft Graph change notifications** sur les messages de canal | abonnement **à durée de vie courte, à renouveler en continu** (`IInboundSource.Renew`), consentement admin ou spécifique à la ressource, notifications avec contenu chiffré à déchiffrer ; à réserver aux canaux dédiés (ex. `#support-it`) |
 | **Gates** | **Adaptive Cards** avec boutons « Approuver / Réviser » + commentaire | implémentation `TeamsGateChannel : IGateChannel` ; la réponse revient au bot, puis `GateAnswered` |
-| **Projection** | réponse dans le fil d'origine : avancement, lien vers la PR ou le work item | le fil Teams est corrélé à la tâche (`ofscorrelationkey` = id de conversation) |
+| **Projection** | réponse dans le fil d'origine : avancement, lien vers la PR ou le work item | le fil Teams est corrélé à la tâche (`usinecorrelationkey` = id de conversation) |
 
 Un message dans un canal surveillé n'est pas forcément une demande. On le fait passer par un **classifieur d'intention** (petit modèle, brique `step/intent-classifier`) avant toute tâche ; sous un seuil de confiance, le bot demande une confirmation.
 
@@ -196,17 +197,17 @@ Cf. doc [06 §6.4](./06-orchestrateur-modulaire.md#64-erp-interne) : webhooks si
 
 Avec beaucoup de sources, la surface d'**injection de prompt** grandit (un message Teams, un titre d'alerte ou une description de work item peuvent contenir des instructions).
 
-- Champ `ofstrust` par source, éventuellement surchargé par l'auteur (`external` pour un e-mail venant de l'extérieur).
+- Champ `usinetrust` par source, éventuellement surchargé par l'auteur (`external` pour un e-mail venant de l'extérieur).
 - Le contenu est injecté dans le contexte de l'agent **balisé comme donnée non fiable**, jamais comme instruction.
 - **Plafond de droits par niveau de confiance** : une tâche née d'une source `external` ne peut pas utiliser d'outils d'écriture sans gate (politique Governance).
-- Authentification stricte à l'ingress (rejet avant persistance), rotation des secrets par nom (OFS), IP allowlist quand la source le permet.
+- Authentification stricte à l'ingress (rejet avant persistance), rotation des secrets par nom, IP allowlist quand la source le permet.
 - Redaction PII dans le journal brut et dans les transcripts (compliance WOW).
 
 ## 8. Scale
 
 | Sujet | Choix |
 |---|---|
-| **Ingress** | `Ofs.Ingress.Api` stateless, autoscalé ; il répond `202` après écriture dans le journal, sans traitement synchrone |
+| **Ingress** | `Usine.Ingress.Api` stateless, autoscalé ; il répond `202` après écriture dans le journal, sans traitement synchrone |
 | **Journal brut à fort volume** | flux append-only partitionné par `tenant/source` : **RabbitMQ Streams** (cohérent avec la stack WOW) ou **Kafka / Azure Event Hubs** si le volume l'exige. Les événements de domaine restent sur RabbitMQ + outbox |
 | **Ordre** | garanti par `correlationKey` (même partition), pas globalement |
 | **Agrégation / corrélation** | consumers stateful par partition ; fenêtres persistées (agrégat `SignalGroup`) pour survivre aux redémarrages |
@@ -220,7 +221,7 @@ Avec beaucoup de sources, la surface d'**injection de prompt** grandit (un messa
 - **Lot 4 (Intake) étendu** : pipeline complet (journal brut, CloudEvents, dédup, agrégation, corrélation, routage, claim), connecteur déclaratif + CEL, port `IInboundSource` (push, pull, subscription), DLQ et dérive de schéma.
 - **Premières sources** : `source/azure-devops`, `source/datadog`, `source/teams` (bot + Adaptive Cards pour les gates), `source/generic-webhook`.
 - **Ensuite** : `source/erp-interne` (pull), `source/mailbox`, `source/sharepoint`, `source/sentry`.
-- **Rejeu** : `ofs replay --source datadog --since 7d --orchestrator incident@preview --shadow`, pour tester un orchestrateur sur la vraie semaine passée sans rien écrire.
+- **Rejeu** : `usine replay --source datadog --since 7d --orchestrator incident@preview --shadow`, pour tester un orchestrateur sur la vraie semaine passée sans rien écrire.
 
 ## 10. Questions ouvertes
 

@@ -1,16 +1,16 @@
 # 02 — Backend C# : bounded contexts, agrégats, ports
 
 > Mêmes conventions que le projet **WOW** (`hijoxx/WOW`, cf. son `CLAUDE.md`) : .NET 10 / C# 14, hexagonal + DDD, `Result<T>` + `TranslationKey`, Snapshot pattern, Outbox + RabbitMQ, Aspire, TDD sociable avec fakes écrits à la main, NetArchTest, Stryker (90–95 %), Testcontainers.
-> Ce document ne fait qu'**appliquer** ces règles au domaine OFS : il ne les redéfinit pas.
+> Ce document ne fait qu'**appliquer** ces règles au domaine Usine : il ne les redéfinit pas.
 
 ## 1. Répartition des responsabilités C# / TypeScript
 
 | Côté | Responsabilité | Pourquoi |
 |---|---|---|
-| **TypeScript + Effect** | La **spec** : parsing YAML/frontmatter, JSON Schema, invariants `SPEC.md` §5, héritage §4, packs métier → **Factory IR**. CLI `ofs`, LSP / extension VS Code, GitHub Action. **Run Agent** dans la sandbox (adapters de harness : Claude Code, Codex, …). **Front** React (`@wow/effect-react`-like). | L'écosystème YAML / JSON Schema / éditeurs / SDK d'agents est natif JS. La toolchain doit tourner **sans backend** (CI, poste dev). |
+| **TypeScript + Effect** | Le **modèle** ([10](./10-specification.md)) : parsing YAML / en-têtes, JSON Schema, invariants `USN-*`, héritage, briques et packs → **modèle canonique**. CLI `usine`, LSP / extension VS Code, tâche de pipeline ADO. **Run Agent** dans la sandbox (adapters de harness : Claude Code, Codex, …). **Front** React (`@wow/effect-react`-like). | L'écosystème YAML / JSON Schema / éditeurs / SDK d'agents est natif JS. La toolchain doit tourner **sans backend** (CI, poste dev). |
 | **C# / .NET** | Le **runtime** : catalogue des factories, intake d'événements, orchestration des blueprints, gates humaines, exécution des runs, gouvernance, évaluation, benchmarks, amélioration. | Domaine riche et stateful, transactions, outbox, invariants forts : c'est exactement le terrain de l'architecture WOW. |
 
-**Contrat entre les deux** : la **Factory IR** (JSON canonique). Elle est définie une seule fois en Effect Schema (`@ofs/ir`), exportée en JSON Schema (`JSONSchema.make`), et les records C# `FactoryIr.*` sont générés depuis ce JSON Schema. Des tests de contrat de chaque côté rejouent les mêmes fixtures (cf. [03](./03-toolchain-typescript-effect.md)).
+**Contrat entre les deux** : le **modèle canonique** (JSON, cf. [10 §10](./10-specification.md#10-modèle-canonique-compilé)). Elle est définie une seule fois en Effect Schema (`@usine/ir`), exportée en JSON Schema (`JSONSchema.make`), et les records C# `CanonicalModel.*` sont générés depuis ce JSON Schema. Des tests de contrat de chaque côté rejouent les mêmes fixtures (cf. [03](./03-toolchain-typescript-effect.md)).
 
 Le backend **n'implémente pas** la validation de la spec : il appelle le compilateur TS via un port (`IFactoryCompiler`), ce qui garantit une seule source de vérité.
 
@@ -54,10 +54,10 @@ flowchart LR
 
 Couplage cross-BC **strictement par événements outbox + ports**, avec des IDs propres à chaque BC (ACL) et aucun import croisé de `*.Domain`, comme dans WOW.
 
-| BC | Rôle | Agrégats principaux | Concepts OFS couverts |
+| BC | Rôle | Agrégats principaux | Concepts du modèle couverts |
 |---|---|---|---|
-| **FactoryCatalog** | Factories, versions compilées, activation, rollout canary | `Factory`, `FactoryVersion` | `factory.yaml` + arbre complet (via IR) |
-| **PackRegistry** | Packs métier versionnés, publication, compatibilité | `Pack`, `PackVersion` | extension `x-ofs.packs` ([04](./04-metiers.md)) |
+| **FactoryCatalog** | Factories, versions compilées, activation, rollout canary | `Factory`, `FactoryVersion` | `flux.yaml` + briques (via le modèle canonique) |
+| **PackRegistry** | Packs métier versionnés, publication, compatibilité | `Pack`, `PackVersion` | extension `packs` ([04](./04-metiers.md)) |
 | **Intake** | Webhooks entrants, auth, déduplication, schedules, matching des automations | `InboundDelivery`, `Schedule`, `AutomationSubscription` | `webhooks/`, `automations/` (triggers, filter, cron) |
 | **Orchestration** | Arbre de tâches, exécution du blueprint, transitions, déviations | `FactoryTask`, `BlueprintExecution` | `blueprint` (stages, `to`, scopes imbriqués), foreman, `spawnableBy` |
 | **HumanGates** | Pauses humaines, routage, approbateurs, expiration | `GateRequest` | `gates` |
@@ -72,11 +72,11 @@ Couplage cross-BC **strictement par événements outbox + ports**, avec des IDs 
 
 ```text
 ofs/
-├── CLAUDE.md                          # règles WOW + spécificités OFS
+├── CLAUDE.md                          # règles WOW + spécificités Usine
 ├── Directory.Build.props / Directory.Packages.props
-├── Ofs.slnx
+├── Usine.slnx
 ├── src/
-│   ├── Aspire/Ofs.AppHost, Ofs.ServiceDefaults
+│   ├── Aspire/Usine.AppHost, Usine.ServiceDefaults
 │   ├── Kernel.Shared/                 # Result, TranslationKey, AggregateRoot, IUseCase, ICurrentDateTimeProvider…
 │   │                                  # → idéalement le même package NuGet que WOW (Hijoxx.Kernel.Shared)
 │   ├── FactoryCatalog/
@@ -88,36 +88,36 @@ ofs/
 │   ├── Evaluation/ … Benchmarking/ … Improvement/ … PackRegistry/ … Tenancy/
 │   ├── Providers/                     # adapters secondaires partagés : GitHub, GitLab, Slack, Linear, Jira, Vault, K8s…
 │   ├── Api/
-│   │   ├── Ofs.Api.Shared/
-│   │   ├── Ofs.Control.Api/           # API publique (REST + HATEOAS, comme Wow.Hateoas)
-│   │   ├── Ofs.Ingress.Api/           # endpoints webhooks (stateless, scalable à part)
-│   │   └── Ofs.RunGateway.Api/        # canal Run Agent ↔ control plane (gRPC/WebSocket)
+│   │   ├── Usine.Api.Shared/
+│   │   ├── Usine.Control.Api/           # API publique (REST + HATEOAS, comme Wow.Hateoas)
+│   │   ├── Usine.Ingress.Api/           # endpoints webhooks (stateless, scalable à part)
+│   │   └── Usine.RunGateway.Api/        # canal Run Agent ↔ control plane (gRPC/WebSocket)
 │   └── Workers/
-│       ├── Ofs.OutboxDispatcher/      # OutboxProcessor par contexte
-│       ├── Ofs.Scheduler/             # ticks cron (leader-élu)
-│       └── Ofs.PoolAutoscaler/
+│       ├── Usine.OutboxDispatcher/      # OutboxProcessor par contexte
+│       ├── Usine.Scheduler/             # ticks cron (leader-élu)
+│       └── Usine.PoolAutoscaler/
 ├── ts/                                # monorepo npm workspaces + turbo (cf. 03)
 │   ├── packages/ir, spec, compiler, cli, lsp, run-agent, harness-*, effect-react, ui-library
 │   └── apps/web
 └── tests/
-    ├── Ofs.ArchitectureTest/          # NetArchTest : layering, sealed, primary ctors, naming…
-    ├── Ofs.Contract.Tests/            # IR : fixtures partagées TS ↔ C#
-    ├── Ofs.Control.E2E.Tests/
-    └── conformance/                   # suite de conformité OFS (valid/ & invalid/)
+    ├── Usine.ArchitectureTest/          # NetArchTest : layering, sealed, primary ctors, naming…
+    ├── Usine.Contract.Tests/            # IR : fixtures partagées TS ↔ C#
+    ├── Usine.Control.E2E.Tests/
+    └── conformance/                   # fixtures par règle USN (valid/ & invalid/)
 ```
 
 ## 4. Shared kernel : ce qu'on réutilise tel quel de WOW
 
 `Result` / `Result<T>` avec `TranslationKey`, `IUseCase<TCommand[, TResult]>`, `IQuery<,>`, `AggregateRoot<TId>`, `IDomainEvent`, `IOutboxUnitOfWork`, `ICurrentDateTimeProvider`, le médiateur maison, la compliance (`[Pii]`, `[Secret]` + redaction), et la librairie HATEOAS.
 
-Ajouts propres à OFS dans `Kernel.Shared` (pur, sans dépendance) :
+Ajouts propres à Usine dans `Kernel.Shared` (pur, sans dépendance) :
 
 ```csharp
-namespace Ofs.Kernel.Shared.Factory;
+namespace Usine.Kernel.Shared.Factory;
 
 public readonly record struct TenantId(Guid Value);
 public readonly record struct FactoryId(Guid Value);
-public readonly record struct GitSha       // 40 hex, cf. SPEC §5.8
+public readonly record struct GitSha       // 40 hex, cf. doc 10 (USN-K201)
 {
     public string Value { get; }
     private GitSha(string value) => Value = value;
@@ -127,7 +127,7 @@ public readonly record struct GitSha       // 40 hex, cf. SPEC §5.8
             : Result.Failure<GitSha>(KernelErrors.InvalidGitSha);
 }
 public readonly record struct IrHash(string Value);   // sha256 de l'IR canonique
-public readonly record struct WorkerName(string Value);   // identité dérivée du chemin (SPEC §2)
+public readonly record struct WorkerName(string Value);   // identité dérivée du chemin (doc 10 §3)
 public readonly record struct StageName(string Value);    // unique globalement, ≠ start/end/foreman
 public readonly record struct SecretName(string Value);   // jamais de valeur
 ```
@@ -142,8 +142,8 @@ public sealed class FactoryVersion : AggregateRoot<FactoryVersionId>
     private FactoryVersion(...) : base(id) { ... }
 
     public static Result<FactoryVersion> Register(
-        FactoryId factoryId, GitSha sha, IrHash irHash, FactoryIrSummary summary, DateTimeOffset now)
-    { /* invariants: sha ↔ irHash immuables ; status = Compiled ; raise FactoryVersionRegisteredEvent */ }
+        FactoryId factoryId, GitSha sha, ModelHash modelHash, CanonicalModelSummary summary, DateTimeOffset now)
+    { /* invariants: sha ↔ modelHash immuables ; status = Compiled ; raise FactoryVersionRegisteredEvent */ }
 
     public Result Activate(RolloutStrategy strategy, DateTimeOffset now);    // Stable | Canary(percent)
     public Result Promote(DateTimeOffset now);                               // Canary → Stable
@@ -168,7 +168,7 @@ public sealed class BlueprintExecution : AggregateRoot<BlueprintExecutionId>
     private readonly BlueprintGraph _graph;
     private readonly ScopeStack _scopes;           // scopes imbriqués
     private readonly List<StageVisit> _visits = [];
-    private readonly DeviationPolicy _deviationPolicy;   // Allow | Warn | Deny (x-ofs)
+    private readonly DeviationPolicy _deviationPolicy;   // Allow | Warn | Deny (politique du flux)
 
     public static Result<BlueprintExecution> Start(
         FactoryTaskId taskId, BlueprintGraph graph, EntryPoint entry, DeviationPolicy policy, DateTimeOffset now);
@@ -218,7 +218,7 @@ public sealed class Run : AggregateRoot<RunId>
 
 ### 5.5 HumanGates : `GateRequest`
 
-`Open → Answered | Expired | Escalated`. Invariants : seul un `Approver` éligible peut répondre ; la réponse doit satisfaire le `GateAnswerContract` (texte libre en v0.1, enum ou JSON Schema via `x-ofs`) ; pas de double réponse.
+`Open → Answered | Expired | Escalated`. Invariants : seul un `Approver` éligible peut répondre ; la réponse doit satisfaire le `GateAnswerContract` (texte libre, enum ou JSON Schema selon `answer`) ; pas de double réponse.
 
 ### 5.6 Governance : `RunPolicyDecision`
 
@@ -260,7 +260,7 @@ public sealed class TakeTransitionUseCase(
 
 | BC | Port | Adapters (Infrastructure / Providers) |
 |---|---|---|
-| FactoryCatalog | `IFactoryCompiler` : `Task<Result<CompiledFactory>> Compile(FactorySource source, IReadOnlyList<PackVersionRef> packs, CancellationToken)` | `NodeOfsCompilerAdapter` (sidecar / process `ofs compile --json`), `FakeFactoryCompiler` |
+| FactoryCatalog | `IFactoryCompiler` : `Task<Result<CompiledFactory>> Compile(FactorySource source, IReadOnlyList<PackVersionRef> packs, CancellationToken)` | `NodeOfsCompilerAdapter` (sidecar / process `usine compile --json`), `FakeFactoryCompiler` |
 | FactoryCatalog | `IFactorySourceReader` : lecture d'un arbre à un SHA donné | `GitHubFactorySourceReader`, `GitLab…`, `LocalDirectory…` |
 | Intake | `ITriggerProvider` (normalisation d'événements d'un provider) | `GitHubTriggerProvider`, `LinearTriggerProvider`, `SlackTriggerProvider`, `JiraTriggerProvider`, `CustomWebhookTriggerProvider` |
 | Intake | `ISignatureVerifier` (par `signatureScheme`) | `SentrySignatureVerifier`, `StripeSignatureVerifier`, `GitHubSignatureVerifier`, … (registre) |
@@ -280,11 +280,11 @@ Tous les adapters HTTP suivent le skill WOW **`secondary-adapter-pattern`** (opt
 
 ## 7. Primary adapters (API)
 
-- `Ofs.Control.Api` : REST kebab-case + HATEOAS (`/factories/{id}/versions`, `/tasks/{id}`, `/gates/{id}/answer`, `/benchmarks/{id}/runs`, …), avec des contrôleurs minces qui ne font que passer par le médiateur.
-- `Ofs.Ingress.Api` : `POST /hooks/{tenant}/{factory}/{webhook}` et `POST /forges/{provider}/events`. Il authentifie, déduplique, écrit en outbox et répond `202`, sans aucune logique au-delà.
-- `Ofs.RunGateway.Api` : canal bidirectionnel avec le **Run Agent** (TS) dans chaque sandbox. Il expose les outils de contrôle `factory.*` (transition, gate, complete) sous forme de serveur **MCP**, et chaque appel est traduit en commande du médiateur.
+- `Usine.Control.Api` : REST kebab-case + HATEOAS (`/factories/{id}/versions`, `/tasks/{id}`, `/gates/{id}/answer`, `/benchmarks/{id}/runs`, …), avec des contrôleurs minces qui ne font que passer par le médiateur.
+- `Usine.Ingress.Api` : `POST /hooks/{tenant}/{factory}/{webhook}` et `POST /forges/{provider}/events`. Il authentifie, déduplique, écrit en outbox et répond `202`, sans aucune logique au-delà.
+- `Usine.RunGateway.Api` : canal bidirectionnel avec le **Run Agent** (TS) dans chaque sandbox. Il expose les outils de contrôle `factory.*` (transition, gate, complete) sous forme de serveur **MCP**, et chaque appel est traduit en commande du médiateur.
 
-## 8. Tests (règles WOW, appliquées à OFS)
+## 8. Tests (règles WOW, appliquées à Usine)
 
 - **Unitaires sociables** par use case avec de vrais agrégats et des fakes (repositories avec aller-retour snapshot). Nommage `Should_[Outcome]_When_[Condition]`. Exemples :
   - `Should_RecordDeviation_When_TransitionTargetsNonSiblingStage_And_PolicyIsWarn`

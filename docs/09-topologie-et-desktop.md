@@ -1,11 +1,11 @@
-# 09 — Une app pour tous, des flux par personne : topologie centrale / locale et OFS Desktop
+# 09 — Une app pour tous, des flux par personne : topologie centrale / locale et Usine Desktop
 
 > Questions de départ : *« le builder et les orchestrateurs, c'est deux apps différentes ? »*, *« les graphes et le YAML sont-ils reconstruits pendant l'exécution ? »*, *« si chacun fait son app, faut-il un runtime local ? »*.
 > Réponse courte : **une seule app pour tout le monde**, **un runtime central partagé**, **des flux propres à chaque personne**, et un **client desktop** qui embarque les morceaux locaux utiles (atelier, console, nœud d'exécution, mode dev). Il n'y a **jamais de recompilation pendant l'exécution**.
 
 ## 1. Le modèle : même app, flux différents
 
-C'est comme un tableur : tout le monde a le même logiciel, mais chacun a ses fichiers. Ici, les « fichiers » sont des **flux** (`assembly.yaml` compilés en orchestrateurs OFS).
+C'est comme un tableur : tout le monde a le même logiciel, mais chacun a ses fichiers. Ici, les « fichiers » sont des **flux** (`flux.yaml` compilés en orchestrateurs).
 
 | Ce qui est commun à tous | Ce qui est propre à chacun |
 |---|---|
@@ -30,7 +30,7 @@ Un flux personnel qui marche bien peut être **proposé comme recette** au catal
 | | Atelier (conception) | Orchestrateurs (exécution) |
 |---|---|---|
 | Rôle | dessiner, valider, tester, publier | faire tourner les tâches |
-| Manipule | `assembly.yaml`, briques, slots | versions compilées (IR), tâches, runs, gates |
+| Manipule | `flux.yaml`, briques, slots | versions compilées (IR), tâches, runs, gates |
 | BCs (doc 02) | Workshop, BrickCatalog, FactoryCatalog | Intake, Orchestration, Execution, HumanGates, Evaluation |
 | Analogie | IDE + CI | production |
 
@@ -42,16 +42,16 @@ Côté front, c'est **une seule app** avec deux espaces (bouton « Ouvrir dans l
 Atelier (canvas / YAML / assistant)
    │  enregistre
    ▼
-assembly.yaml dans Git ──► PR
+flux.yaml dans Git ──► PR
    │
-   ▼  CI : ofs compile
-assembly → arbre OFS v0.1 → validation (sockets, politiques, invariants) → IR + irHash
-   │       + ofs plan (diff sémantique) + benchmark ciblé
+   ▼  CI : usine compile
+flux.yaml + briques → composition → validation (sockets, politiques, invariants) → modèle canonique + modelHash
+   │       + usine plan (diff sémantique) + benchmark ciblé
    ▼  merge
 FactoryCatalog enregistre une FactoryVersion (immuable)
    │  activation (canary → 100 %)
    ▼
-Runtime : charge l'IR (cache par irHash) ; chaque nouvelle tâche est épinglée à cette version
+Runtime : charge le modèle canonique (cache par modelHash) ; chaque nouvelle tâche est épinglée à cette version
 ```
 
 - Modifier un flux en prod crée **une nouvelle version**. Les tâches en cours finissent sur l'ancienne.
@@ -84,7 +84,7 @@ Runtime : charge l'IR (cache par irHash) ; chaque nouvelle tâche est épinglée
 
 ```mermaid
 flowchart TB
-  subgraph DESK["OFS Desktop (une par personne)"]
+  subgraph DESK["Usine Desktop (une par personne)"]
     AT[Atelier<br/>compilateur TS embarqué]
     CO[Ma console<br/>flux, tâches, gates, artefacts]
     NO[Nœud d'exécution local<br/>outils et fichiers du poste]
@@ -97,7 +97,7 @@ flowchart TB
     RC[Runners cloud<br/>Linux, GPU, Windows]
     EV[Évaluation<br/>+ Catalogue]
   end
-  AT -- "PR assembly.yaml" --> EV
+  AT -- "PR flux.yaml" --> EV
   CO <-- "API + temps réel" --> OR
   NO -- "pull HTTPS sortant<br/>(aucun port entrant)" --> OR
   OR --> RC
@@ -111,15 +111,15 @@ flowchart TB
 | **Nœud local** (le poste de la personne) | quand une brique l'exige : `placement: workstation` (licence nominative, fichiers locaux, périphérique), cf. doc 08 |
 | **Repli** | poste hors ligne : la brique bascule sur son `fallback` (passage de main, attente, runner cloud si autorisé) |
 
-## 4. OFS Desktop
+## 4. Usine Desktop
 
-Une app desktop **Tauri + Rust**, sur le même modèle que le client desktop de WOW : authentification par device code (RFC 8628), worker d'arrière-plan, journal local, HTTP sortant uniquement. Le front est le même `@ofs/web` (React + `@wow/ui-library`) que la version navigateur.
+Une app desktop **Tauri + Rust**, sur le même modèle que le client desktop de WOW : authentification par device code (RFC 8628), worker d'arrière-plan, journal local, HTTP sortant uniquement. Le front est le même `@usine/web` (React + `@wow/ui-library`) que la version navigateur.
 
 | Module | Rôle | Techno |
 |---|---|---|
-| **Atelier** | construire et modifier ses flux ; validation en direct | front React + compilateur `@ofs/compiler` (TS/Effect) embarqué |
+| **Atelier** | construire et modifier ses flux ; validation en direct | front React + compilateur `@usine/compiler` (TS/Effect) embarqué |
 | **Ma console** | flux, tâches, gates, artefacts, notifications | front React, API du runtime central |
-| **Nœud d'exécution** | exécute les étapes placées sur le poste (Premiere, fichiers locaux, outils sous licence) | runtime Rust (comme `wow-desktop-runtime`) + `@ofs/run-agent` (TS) lancé en process, détection des outils installés |
+| **Nœud d'exécution** | exécute les étapes placées sur le poste (Premiere, fichiers locaux, outils sous licence) | runtime Rust (comme `wow-desktop-runtime`) + `@usine/run-agent` (TS) lancé en process, détection des outils installés |
 | **Mode dev** | tester un flux localement, sans publier ni coût cloud | runtime C# en **profil local** (§5), lancé comme sidecar |
 
 Le nœud d'exécution est **désactivable** et **visible** : la personne voit ce qui tourne sur sa machine, peut le mettre en pause, et définit ce qu'elle autorise (dossiers accessibles, outils exposés, horaires).
@@ -149,12 +149,12 @@ L'architecture hexagonale (WOW) permet de faire tourner **le même runtime C#** 
 
 - Il n'y a **pas de deuxième runtime à écrire**.
 - Les **fakes écrits pour les tests** (règle WOW : pas de mocks) deviennent directement les adapters du profil local.
-- Un test d'architecture vérifie que le choix du profil ne se fait **qu'à la racine de composition** (`Ofs.AppHost` / `Program.cs`), jamais dans le domaine ni dans l'application.
+- Un test d'architecture vérifie que le choix du profil ne se fait **qu'à la racine de composition** (`Usine.AppHost` / `Program.cs`), jamais dans le domaine ni dans l'application.
 
-### Le mode dev (`ofs dev`)
+### Le mode dev (`usine dev`)
 
 ```text
-ofs dev ./flux/formation-alice
+usine dev ./flux/formation-alice
   → compile (même compilateur)
   → démarre le runtime en profil local (SQLite, bus mémoire, Docker local)
   → branche les sources en mode rejeu :  --replay teams:#formation --since 7d
@@ -172,5 +172,5 @@ Pour des automatisations **purement personnelles** sur des données locales (sur
 
 - **Lot 2** : prévoir dès le départ la **racine de composition par profil** (`server` / `local`) et les fakes réutilisables comme adapters locaux.
 - **Lot 7** : le **nœud d'exécution** (`SelfHostedPullDriver` côté serveur, runtime Rust côté poste).
-- **Lot 8** : **OFS Desktop** (shell Tauri, atelier et console embarqués, nœud local, mode dev avec rejeu), et la notion de flux personnels et d'équipe dans la console.
-- **CLI** : `ofs dev`, `ofs replay`, et les mêmes commandes accessibles depuis l'app desktop.
+- **Lot 8** : **Usine Desktop** (shell Tauri, atelier et console embarqués, nœud local, mode dev avec rejeu), et la notion de flux personnels et d'équipe dans la console.
+- **CLI** : `usine dev`, `usine replay`, et les mêmes commandes accessibles depuis l'app desktop.

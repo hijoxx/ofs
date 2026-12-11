@@ -4,10 +4,10 @@ Chaque lot suit la barre WOW : **TDD**, ≥ 90 % de couverture, 90–95 % de sco
 
 ## Lot 0 : Fondations du dépôt
 
-- [ ] Squelette du monorepo : `Ofs.slnx`, `Directory.Build.props`, `Directory.Packages.props`, `.editorconfig` (repris de WOW), `ts/` en npm workspaces + turbo
+- [ ] Squelette du monorepo : `Usine.slnx`, `Directory.Build.props`, `Directory.Packages.props`, `.editorconfig` (repris de WOW), `ts/` en npm workspaces + turbo
 - [ ] `Kernel.Shared` : extraire celui de WOW en package partagé (`Result`, `TranslationKey`, `AggregateRoot`, `IUseCase`, outbox, clock, compliance), ou le copier puis converger
-- [ ] `CLAUDE.md` OFS : règles WOW + spécificités (IR = contrat unique, pas de validation de spec côté C#)
-- [ ] `tests/Ofs.ArchitectureTest` (NetArchTest) + `dependency-cruiser` côté TS
+- [ ] `CLAUDE.md` Usine : règles WOW + spécificités (modèle canonique = contrat unique, pas de validation du format côté C#)
+- [ ] `tests/Usine.ArchitectureTest` (NetArchTest) + `dependency-cruiser` côté TS
 - [ ] CI : build, test, Stryker (C# et JS), commitlint, husky
 - [ ] Aspire AppHost : Postgres, RabbitMQ, MinIO (S3 local)
 
@@ -15,17 +15,17 @@ Chaque lot suit la barre WOW : **TDD**, ≥ 90 % de couverture, 90–95 % de sco
 
 ## Lot 1 : Toolchain de la spec (TS + Effect)
 
-- [ ] `@ofs/spec` : vendorisation des JSON Schemas v0.1 + **suite de conformité** (`valid/`, `invalid/` avec le code d'erreur attendu), construite à partir de chaque MUST de `SPEC.md`
-- [ ] `@ofs/compiler` :
+- [ ] `@usine/spec` : JSON Schemas du format (doc 10) + **fixtures par règle** (`valid/`, `invalid/` avec le code d'erreur attendu), une par invariant `USN-*`
+- [ ] `@usine/compiler` :
   - [ ] lecture de l'arbre (sans suivre les symlinks), normalisation CRLF → LF
   - [ ] parser YAML strict (clés dupliquées) + frontmatter
   - [ ] validation Ajv 2020
-  - [ ] invariants `OFS-F*`, `W*`, `R*`, `B*`, `A*`, `S*`, `K*`, `H*` (webhooks)
-  - [ ] héritage §4 avec table de stratégies et provenance
+  - [ ] invariants `USN-F*`, `W*`, `R*`, `B*`, `A*`, `S*`, `K*`, `H*` (webhooks)
+  - [ ] héritage (doc 10 §7) avec table de stratégies et provenance
   - [ ] lowering du blueprint (inline / child-run, scopes, gates)
-  - [ ] émission de l'IR canonique + `irHash`
-- [ ] `@ofs/ir` : Effect Schema, puis export JSON Schema, puis génération des records C#
-- [ ] `@ofs/cli` : `validate`, `compile --json`, `explain`, `graph` (Mermaid), `plan --against <ref>`
+  - [ ] émission du modèle canonique + `modelHash`
+- [ ] `@usine/ir` : Effect Schema, puis export JSON Schema, puis génération des records C#
+- [ ] `@usine/cli` : `validate`, `compile --json`, `explain`, `graph` (Mermaid), `plan --against <ref>`
 - [ ] GitHub Action : `validate` + `plan` en commentaire de PR
 - [ ] Exemples : portage de [`warp-factory-examples`](https://github.com/warpdotdev/warp-factory-examples) dans les fixtures
 
@@ -36,9 +36,9 @@ Chaque lot suit la barre WOW : **TDD**, ≥ 90 % de couverture, 90–95 % de sco
 - [ ] BC **FactoryCatalog** : `Factory`, `FactoryVersion`, port `IFactoryCompiler` → `NodeOfsCompilerAdapter`, `LocalDirectoryFactorySourceReader`
 - [ ] BC **Orchestration** (partie 1) : `FactoryTask` + dispatch au foreman
 - [ ] BC **Execution** : `Run`, `IRunnerDriver` → `DockerRunnerDriver`, `IWorkspacePreparer` (clone git)
-- [ ] `@ofs/run-agent` + `harness-claude-code`, transcript normalisé → `ITranscriptStore` (MinIO)
-- [ ] `Ofs.RunGateway.Api` : assignation, streaming du transcript, `complete`
-- [ ] `Ofs.Control.Api` : `POST /tasks` (déclenchement manuel), `GET /tasks/{id}`, `GET /runs/{id}/transcript`
+- [ ] `@usine/run-agent` + `harness-claude-code`, transcript normalisé → `ITranscriptStore` (MinIO)
+- [ ] `Usine.RunGateway.Api` : assignation, streaming du transcript, `complete`
+- [ ] `Usine.Control.Api` : `POST /tasks` (déclenchement manuel), `GET /tasks/{id}`, `GET /runs/{id}/transcript`
 - [ ] child runs hors blueprint avec `spawnableBy` (outil MCP `factory.spawn`)
 
 **DoD** : E2E « POST /tasks → le foreman lance un worker `implement` dans Docker → la PR est ouverte sur un faux forge → transcript consultable ».
@@ -55,10 +55,10 @@ Chaque lot suit la barre WOW : **TDD**, ≥ 90 % de couverture, 90–95 % de sco
 
 ## Lot 4 : Automations et intake
 
-- [ ] BC **Intake** : `Ofs.Ingress.Api`, auth `token | url-token | signature`, registre `ISignatureVerifier`, déduplication par `deliveryIdHeader`
+- [ ] BC **Intake** : `Usine.Ingress.Api`, auth `token | url-token | signature`, registre `ISignatureVerifier`, déduplication par `deliveryIdHeader`
 - [ ] `ITriggerProvider` : GitHub (App), Linear, Slack, webhooks custom + **manifestes d'events et de clés de filtre**
 - [ ] Matcher (AND, jokers) indexé par version active ; cible `worker` ou `stage`
-- [ ] `Ofs.Scheduler` : cron UTC, leader élu, politique de rattrapage
+- [ ] `Usine.Scheduler` : cron UTC, leader élu, politique de rattrapage
 - [ ] `requiredRepos` additifs automation ∪ worker
 
 **DoD** : une issue labellisée `factory-ready` ou un webhook Sentry signé déclenche une tâche ; un rejeu de la même livraison est ignoré.
@@ -67,7 +67,7 @@ Chaque lot suit la barre WOW : **TDD**, ≥ 90 % de couverture, 90–95 % de sco
 
 - [ ] BC **Governance** : `RunPolicyDecision`, `ISecretBroker` (Vault), proxy injecteur de secrets, egress proxy par run (`networkPolicy`)
 - [ ] `ICloudIdentityFederation` : GCP WIF, AWS AssumeRole (jetons par run)
-- [ ] Budgets et quotas (`x-ofs.budget`) : coût par tâche, runs concurrents par automation
+- [ ] Budgets et quotas (`budget`) : coût par tâche, runs concurrents par automation
 - [ ] Redaction des transcripts (réutiliser la compliance WOW : `[Pii]`, `[Secret]`)
 - [ ] Audit : journal des événements consultable par tâche
 
@@ -86,7 +86,7 @@ Chaque lot suit la barre WOW : **TDD**, ≥ 90 % de couverture, 90–95 % de sco
 ## Lot 7 : Versioning avancé et scale
 
 - [ ] Rollout canary des `FactoryVersion` (routage par hash, comparaison automatique des scores, rollback)
-- [ ] `KubernetesRunnerDriver` (gVisor ou Kata) + `Ofs.PoolAutoscaler` (profondeur de queue par pool), warm pools, cache de miroirs git
+- [ ] `KubernetesRunnerDriver` (gVisor ou Kata) + `Usine.PoolAutoscaler` (profondeur de queue par pool), warm pools, cache de miroirs git
 - [ ] `SelfHostedPullDriver` (runners chez le client, sans port entrant)
 - [ ] Multi-tenant : partitionnement par tenant, fairness des queues, quotas, clés de chiffrement par tenant
 - [ ] Harnesses supplémentaires : Codex, Gemini ; runners macOS et Windows
@@ -96,13 +96,12 @@ Chaque lot suit la barre WOW : **TDD**, ≥ 90 % de couverture, 90–95 % de sco
 
 ## Lot 8 : Packs métier et adaptabilité
 
-- [ ] `@ofs/packs` : format `pack.yaml`, paramètres (JSON Schema), namespace, montage de scopes, `extensionPoints`, `factory.lock`
-- [ ] `ofs compile --flatten` : sortie OFS v0.1 pure (interopérabilité vérifiée par la suite de conformité)
+- [ ] `@usine/packs` : format `pack.yaml`, paramètres (JSON Schema), namespace, montage de scopes, `extensionPoints`, `usine.lock`
 - [ ] BC **PackRegistry** : publication, versions semver, compatibilité, « qui utilise quoi »
 - [ ] Policy packs : `four-eyes`, `gdpr/pii-redaction` (règles de compilation et de runtime)
-- [ ] Extensions `x-ofs` : `artifacts` typés, `outputsSchema`, réponses de gate structurées, `workspaces` non-Git (via MCP)
+- [ ] Champs du modèle : `artifacts` typés, `outputs.schema`, réponses de gate structurées, `workspaces` non-Git (via MCP)
 - [ ] Premiers packs : `dev/dotnet-hexagonal` (à partir des skills WOW), `core/intake-triage`, `support/ticket-reply`, `legal/contract-review`
-- [ ] **Dogfooding** : la factory qui développe OFS est elle-même un dépôt OFS utilisant `dev/dotnet-hexagonal`
+- [ ] **Dogfooding** : le flux qui développe Usine est lui-même un flux Usine utilisant `dev/dotnet-hexagonal`
 
 **DoD** : une deuxième équipe non-dev monte une factory fonctionnelle **uniquement** en composant des packs et du contenu, sans code.
 
@@ -111,7 +110,7 @@ Chaque lot suit la barre WOW : **TDD**, ≥ 90 % de couverture, 90–95 % de sco
 - [ ] BC **Improvement** : clustering des échecs (scores < `passingScore`), `ImprovementProposal`
 - [ ] `IFactoryChangeProposer` : un worker « factory-engineer » ouvre une PR sur le dépôt factory, et la CI lance validate, plan et benchmark
 - [ ] Tableau « hypothèse → PR → effet mesuré »
-- [ ] Rédaction des RFC upstream (cf. [04 §9](./04-metiers.md#9-propositions-à-remonter-à-la-spec-rfc-upstream))
+- [ ] Évolutions du format (cf. [04 §9](./04-metiers.md#9-évolutions-du-modèle)) avec `usine migrate`
 
 ## Ordre et parallélisation
 

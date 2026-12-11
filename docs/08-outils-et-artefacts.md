@@ -21,7 +21,7 @@ Tous les outils ne s'intègrent pas de la même manière. On les classe **de la 
 | **1. CLI / bibliothèque** | commande shell, SDK | ffmpeg, pandoc, Remotion, Whisper, ImageMagick, LibreOffice headless | runner Linux du cloud | ⭐⭐⭐⭐⭐ |
 | **2. Serveur MCP** | outils typés exposés à l'agent | **Playwright MCP**, MCP Adobe / Canva / Figma s'il existe, MCP maison | runner du cloud ou poste | ⭐⭐⭐⭐ |
 | **3. API de scripting de l'app** | script piloté par l'agent | Premiere Pro (ExtendScript/CEP ou UXP selon la version), After Effects, macros Office | **runner avec l'application installée** (Windows/macOS) | ⭐⭐⭐ |
-| **4. Computer use** (pilotage GUI) | captures d'écran + clics | toute application sans API | runner `capabilities.computerUse: true` (OFS) | ⭐⭐ |
+| **4. Computer use** (pilotage GUI) | captures d'écran + clics | toute application sans API | runner `capabilities.computerUse: true` | ⭐⭐ |
 | **5. Passage de main humain** | l'agent prépare, l'humain finit dans son outil | finition du montage dans Premiere | poste de la personne | ⭐⭐⭐⭐ (fiable, pas automatique) |
 
 **Règle** : un fichier d'échange standard + un outil scriptable vaut mieux que piloter une interface graphique. Exemple : plutôt que de faire « cliquer » un agent dans Premiere, l'agent produit une **timeline au format d'échange** (OpenTimelineIO → FCP XML / EDL, importables dans Premiere), puis le formateur l'ouvre et finit à la main (niveau 5). L'automatisation reste maximale là où elle est fiable.
@@ -30,7 +30,8 @@ Tous les outils ne s'intègrent pas de la même manière. On les classe **de la 
 
 ```yaml
 # bricks/tool/playwright-recorder/tool.yaml
-x-ofs-tool: "1"
+usine: "0.1"
+kind: tool
 id: tool/playwright-recorder
 version: 1.2.0
 level: mcp                                   # cli | mcp | scripting | computer-use | human-handoff
@@ -50,7 +51,8 @@ skills: [skills/demo-recording/SKILL.md]     # « comment filmer une démo lisib
 
 ```yaml
 # bricks/tool/premiere-pro/tool.yaml
-x-ofs-tool: "1"
+usine: "0.1"
+kind: tool
 id: tool/premiere-pro
 version: 0.3.0
 level: scripting                             # repli : human-handoff
@@ -70,7 +72,7 @@ produces:
 fallback: human-handoff                      # si le poste est hors ligne : on livre la timeline + les rushes
 ```
 
-Le compilateur fait correspondre les `runnerRequirements` des outils d'un worker à un runner OFS (`platform.os`, `capabilities.computerUse`, `instanceShape`), ou signale une erreur : `OFS-T010 : tool/premiere-pro exige windows|macos, mais le runner « linux-standard » du worker « monteur » est linux`.
+Le compilateur fait correspondre les `runnerRequirements` des outils d'un worker à un runner (`os`, `capabilities.computerUse`, `shape`), ou signale une erreur : `USN-T010 : tool/premiere-pro exige windows|macos, mais le runner « linux-standard » du worker « monteur » est linux`.
 
 ## 3. Où tournent les outils : trois emplacements
 
@@ -112,11 +114,11 @@ Une vidéo de 4 Go ne passe ni dans un transcript ni dans un `outputs` texte. Il
 | **Publication** | l'artefact final est **poussé dans la source de vérité** (LMS, SharePoint, ERP) par le connecteur ; l'Artifact Store n'est qu'un espace de travail |
 | **Rétention** | les rushes et intermédiaires expirent ; les finaux et ceux référencés par un benchmark sont conservés |
 
-Côté OFS : un stage déclare ses sorties typées via `x-ofs.artifacts` (doc 04 §5), et `factory.complete_stage` vérifie qu'elles existent dans l'Artifact Store.
+Côté modèle : une étape déclare ses sorties typées via `artifacts` (doc 04 §5), et l'outil de contrôle `complete_stage` vérifie qu'elles existent dans l'Artifact Store.
 
 ### Gates sur artefacts
 
-Une gate de relecture affiche **l'artefact lui-même** : lecteur vidéo avec commentaires horodatés, slides, quiz jouable. La réponse peut être structurée (« revise » + commentaires à 01:42 et 03:10), et ces commentaires reviennent au worker comme `inputs` du stage suivant. Canaux : web (`@ofs/web`) ou Teams (Adaptive Card avec aperçu + lien vers le lecteur).
+Une gate de relecture affiche **l'artefact lui-même** : lecteur vidéo avec commentaires horodatés, slides, quiz jouable. La réponse peut être structurée (« revise » + commentaires à 01:42 et 03:10), et ces commentaires reviennent au worker comme `inputs` du stage suivant. Canaux : web (`@usine/web`) ou Teams (Adaptive Card avec aperçu + lien vers le lecteur).
 
 ### Scorers sur artefacts
 
@@ -125,8 +127,9 @@ Les scorers deviennent **multimodaux** : le juge reçoit des images clés de la 
 ## 5. Exemple complet : la recette du formateur
 
 ```yaml
-# orchestrateurs/formation-alice/assembly.yaml
-x-ofs-assembly: "1"
+# orchestrateurs/formation-alice/flux.yaml
+usine: "0.1"
+kind: flux
 name: formation-alice
 tier: personal
 recipe: recipe/module-video@^1
@@ -149,7 +152,7 @@ slots:
   publication: step/publication-lms@^1
 ```
 
-Flux compilé (blueprint OFS) :
+Flux compilé (blueprint) :
 
 ```mermaid
 flowchart LR
@@ -175,7 +178,7 @@ Pour qu'un formateur, un juriste ou un comptable puisse brancher **son** outil s
 |---|---|---|
 | **Skill seule** | minutes | un `SKILL.md` qui décrit comment faire la tâche dans l'outil (utilisé avec computer use, ou par un humain guidé) |
 | **Wrapper CLI** | heures | une commande + un `tool.yaml` de niveau `cli` (image Docker ou `setupCommands`) |
-| **Serveur MCP** | jours | un MCP (générateur de squelette fourni : `ofs new tool --mcp`) |
+| **Serveur MCP** | jours | un MCP (générateur de squelette fourni : `usine new tool --mcp`) |
 | **Plugin scripting** | jours à semaines | un pont scripting → MCP pour l'application (ex. le plugin UXP pour Premiere), maintenu par un « fabricant de briques » |
 
 Une brique outil créée par une personne démarre en `certification: experimental`, utilisable seulement dans ses orchestrateurs `personal`. Elle est promue quand elle a des tests (fixtures + scorer) et un propriétaire.

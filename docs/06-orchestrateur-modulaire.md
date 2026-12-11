@@ -3,18 +3,18 @@
 > Idée de départ : **chaque métier, voire chaque personne, assemble son propre orchestrateur à partir de briques fournies**. Ces orchestrateurs ne stockent pas la vérité métier : ils lisent et écrivent dans des **sources de vérité intermédiaires** (Azure DevOps, l'ERP interne, …).
 > Ce document traduit cette idée dans l'architecture des docs [01](./01-architecture.md) à [05](./05-roadmap.md). Il **généralise les packs** du doc [04](./04-metiers.md) : un pack devient une brique de type `step` ou `recipe`.
 
-## 1. La métaphore, traduite en OFS
+## 1. La métaphore, traduite dans notre modèle
 
 | IKEA | Chez nous | Forme concrète |
 |---|---|---|
-| Pièces du catalogue | **Briques** | un paquet de fichiers OFS (worker, skills, fragment de blueprint, scorer…) + un `brick.yaml` |
+| Pièces du catalogue | **Briques** | un paquet de fichiers du modèle (worker, skills, fragment de blueprint, scorer…) + un `brick.yaml` |
 | Pas de vis / chevilles standard | **Modèle pivot + sockets typés** | chaque brique déclare ce qu'elle `consumes` et `produces` (`WorkItem`, `BusinessRecord`…) |
 | Notice de montage | **Recette** | un blueprint complet « à trous » (*slots*) |
-| Le meuble monté | **Un orchestrateur** | une factory OFS v0.1 compilée (un foreman, son blueprint, ses workers) |
+| Le meuble monté | **Un orchestrateur** | un flux compilé en modèle canonique (un coordinateur, son blueprint, ses workers) |
 | Les murs de la maison | **Sources de vérité** | Azure DevOps, ERP interne, SharePoint… via des **briques connecteur** |
 | Le magasin + l'atelier | **Catalogue + Atelier** | où l'on choisit, assemble, teste et publie |
 
-**OFS reste le format de sortie.** Un orchestrateur assemblé est compilé en arbre OFS v0.1 standard. Les briques et l'atelier sont une couche *au-dessus* de la spec, pas une modification de la spec.
+**Un seul modèle.** Briques, flux et atelier sont décrits par notre spécification ([10](./10-specification.md)) ; un orchestrateur assemblé est compilé en modèle canonique, que le runtime exécute.
 
 ## 2. Vue d'ensemble
 
@@ -32,17 +32,17 @@ flowchart TB
   subgraph ATELIER["Atelier (assemblage)"]
     UI[Canvas visuel]
     YAML[Édition YAML]
-    AS[Assistant conversationnel<br/>= worker OFS 'assembleur']
+    AS[Assistant conversationnel<br/>= worker 'assembleur']
     CHK[Vérification d'emboîtement<br/>+ politiques]
   end
 
-  subgraph ORCHS["Orchestrateurs compilés (OFS v0.1)"]
+  subgraph ORCHS["Flux compilés (modèle canonique)"]
     O1[Achats — équipe]
     O2[Dev — équipe produit]
     O3[Perso — Alice]
   end
 
-  RT[Runtime OFS<br/>docs 01-03]
+  RT[Runtime Usine<br/>docs 01-03]
 
   subgraph SOT["Sources de vérité intermédiaires"]
     ADO[(Azure DevOps<br/>work items, repos, pipelines)]
@@ -61,8 +61,8 @@ C'est ce qui rend le modèle « IKEA » viable. Si chaque personne monte son orc
 | État | Qui le possède | Exemples |
 |---|---|---|
 | **État métier** | La source de vérité (ADO, ERP) | statut d'un work item, montant d'une commande, fournisseur validé |
-| **État d'exécution** | Le runtime OFS | stage courant, gate ouverte, transcript, coût, scores |
-| **Lien entre les deux** | Les deux, de façon traçable | le work item porte un lien vers la tâche OFS ; la tâche OFS référence `ado:WorkItem/4521@rev12` |
+| **État d'exécution** | Le runtime Usine | stage courant, gate ouverte, transcript, coût, scores |
+| **Lien entre les deux** | Les deux, de façon traçable | le work item porte un lien vers la tâche Usine ; la tâche Usine référence `ado:WorkItem/4521@rev12` |
 
 Conséquences :
 
@@ -71,24 +71,24 @@ Conséquences :
 - deux orchestrateurs différents voient la **même** réalité ;
 - l'audit métier reste celui de l'ERP ou d'ADO, et le runtime y ajoute le « qui (quel agent) a fait quoi, et pourquoi ».
 
-## 4. Le catalogue : 8 types de briques
+## 4. Le catalogue : les types de briques
 
-| Type | Contenu | Compilé en (OFS) |
+| Type | Contenu | Devient, une fois compilé |
 |---|---|---|
-| **connector** | accès à une source de vérité : événements entrants, outils de lecture et d'écriture, canal de gate, mapping vers le modèle pivot | `webhooks/*.yaml`, triggers d'`automations/`, `mcpServers`, `secrets` (noms), `networkPolicy.allowedHosts`, skills d'usage du système |
-| **worker** | agent spécialisé | `workers/<ns>.<nom>/worker.md` + `skills/` |
+| **connector** | accès à une source de vérité : événements entrants, outils de lecture et d'écriture, canal de gate, mapping vers le modèle pivot | déclencheurs, outils MCP de lecture et d'écriture, scopes, noms de secrets, hôtes autorisés, skills d'usage du système |
+| **worker** | agent spécialisé | worker résolu `<ns>.<nom>` (instructions, harness, modèle, droits) + skills |
 | **step** | fragment de processus (une ou plusieurs étapes) | scope imbriqué du `blueprint` |
-| **gate** | patron de validation humaine (qui, sur quel canal, réponse attendue) | `gates` d'un stage + `x-ofs.approvers` / `x-ofs.answer` |
-| **scorer** | contrôle qualité | `scorers/<slug>/scorer.md` |
+| **gate** | patron de validation humaine (qui, sur quel canal, réponse attendue) | `gates` d'une étape, avec `approvers` et `answer` |
+| **scorer** | contrôle qualité | scorer résolu (labels, seuil, échantillonnage, rubrique) |
 | **policy** | règle imposée (4 yeux, RGPD, plafond financier) | règles de compilation + règles runtime (BC Governance) |
-| **runner** | environnement d'exécution | `runners/<nom>.yaml` |
-| **recipe** | notice : un blueprint complet avec des **slots** à remplir par d'autres briques | `factory.yaml` + `blueprint` |
+| **runner** | environnement d'exécution | runner résolu (OS, image, ressources, placement) |
+| **recipe** | notice : un blueprint complet avec des **slots** à remplir par d'autres briques | le blueprint du flux, slots remplis |
 
 ### Manifeste d'une brique
 
 ```yaml
 # bricks/connector/erp-interne/brick.yaml
-x-ofs-brick: "1"
+usine: "0.1"
 id: connector/erp-interne
 version: 2.1.0
 kind: connector
@@ -111,7 +111,7 @@ requires:
 effects: [read, write-sor, financial]
 ```
 
-Le schéma de ce manifeste est défini en Effect Schema (`@ofs/bricks`, cf. §11), donc validé par la CLI et autocomplété par le LSP.
+Le schéma de ce manifeste est défini en Effect Schema (`@usine/bricks`, cf. §11), donc validé par la CLI et autocomplété par le LSP.
 
 ## 5. Le pas de vis : modèle pivot + sockets typés
 
@@ -130,10 +130,10 @@ Pour que les briques s'assemblent **sans connaître la source de vérité**, on 
 - L'atelier et le compilateur vérifient que **ça s'emboîte** : tout ce qu'une brique `consumes` doit être produit en amont ou fourni par le contexte (le déclencheur, par exemple).
 - Une brique générique (`step/triage`) consomme `WorkItem`, et fonctionne donc avec ADO, Jira ou un ticket support sans modification. Une brique spécifique (`worker/analyste-achat`) consomme `erp.PurchaseRequest`, et ne s'emboîte qu'avec le connecteur ERP.
 
-Exemple d'erreur affichée par l'atelier et par `ofs validate` :
+Exemple d'erreur affichée par l'atelier et par `usine validate` :
 
 ```text
-OFS-K101  step/validation-budget ne s'emboîte pas après step/triage :
+USN-K101  step/validation-budget ne s'emboîte pas après step/triage :
           il attend BusinessRecord(erp.PurchaseRequest), que rien ne produit en amont.
           → Ajouter connector/erp-interne, ou choisir step/validation-budget-ado.
 ```
@@ -160,26 +160,25 @@ OFS-K101  step/validation-budget ne s'emboîte pas après step/triage :
 4. **Moindre privilège par brique** : le connecteur expose des **scopes** (`erp.purchase-request:read`, `erp.purchase-request:submit`…) et chaque orchestrateur ne reçoit que ceux de ses briques.
 5. **Modes d'écriture** (paramètre du connecteur) : `read-only`, puis `via-gate` (toute écriture passe par une validation humaine), puis `direct`. Les politiques imposent le mode minimal selon les `effects` (ex. `financial` ⇒ au moins `via-gate`).
 6. **Mode shadow** : un orchestrateur fraîchement assemblé tourne d'abord en lecture seule. Ses écritures sont simulées et journalisées (« voici ce que j'aurais fait »).
-7. **Claim** : quand plusieurs orchestrateurs réagissent au même événement (ex. un work item modifié), un seul **revendique** l'objet. Le claim est posé dans la source de vérité (champ ou tag `factory:claimed-by=achats-equipe`), ce qui évite que deux orchestrateurs travaillent sur le même objet.
+7. **Claim** : quand plusieurs orchestrateurs réagissent au même événement (ex. un work item modifié), un seul **revendique** l'objet. Le claim est posé dans la source de vérité (champ ou tag `usine:claimed-by=achats-equipe`), ce qui évite que deux orchestrateurs travaillent sur le même objet.
 
 ### 6.3 Azure DevOps
 
-- **Entrée** : service hooks ADO (`workitem.created`, `workitem.updated`, `git.pullrequest.*`, `build.complete`) vers `Ofs.Ingress.Api`, avec authentification `token` ou `signature` selon la config du hook.
+- **Entrée** : service hooks ADO (`workitem.created`, `workitem.updated`, `git.pullrequest.*`, `build.complete`) vers `Usine.Ingress.Api`, avec authentification `token` ou `signature` selon la config du hook.
 - **Clés de filtre** publiées par le manifeste du plugin : `project`, `areaPath`, `iterationPath`, `workItemType`, `state`, `tags`, `fields.<ref>`.
-- **ADO, c'est aussi la forge** : `codeForges: [azure-devops]` dans `factory.yaml`, ADO Repos pour le code, **ADO Pipelines** comme étape de vérification (un outil `ado.run_pipeline` dans une brique `step/verify-pipeline`).
+- **ADO, c'est aussi la forge** : ADO Repos pour le code (et pour les dépôts de flux et du catalogue), **ADO Pipelines** comme étape de vérification (un outil `ado.run_pipeline` dans une brique `step/verify-pipeline`).
 - **Gate** : passage du work item dans un état d'approbation, ou approbation de PR, avec retour par service hook.
-- **Projection** : commentaire de work item à chaque transition de stage, lien vers le run, champ personnalisé `Custom.FactoryStatus`.
+- **Projection** : commentaire de work item à chaque transition de stage, lien vers le run, champ personnalisé `Custom.UsineStatus`.
 
 ```yaml
-# extrait compilé d'un orchestrateur utilisant connector/azure-devops
-automations/ado-bug-intake/automation.md (frontmatter) :
-  triggers:
-    - provider: azure-devops
-      event: workitem.updated
-      filter:
-        project: Plateforme
-        workItemType: Bug
-        tags: { in: [factory-ready] }
+# flux.yaml : déclencheur fourni par connector/azure-devops
+triggers:
+  - source: connector/azure-devops
+    event: workitem.updated
+    filter:
+      project: Plateforme
+      workItemType: Bug
+      tags: { in: [usine-ready] }
 ```
 
 ### 6.4 ERP interne
@@ -189,7 +188,7 @@ L'ERP est souvent le cas le plus délicat (pas toujours de webhooks, API métier
 | Capacité de l'ERP | Stratégie d'entrée |
 |---|---|
 | Webhooks ou bus d'événements | `ITriggerProvider` push (idéal) |
-| Table d'événements ou outbox côté ERP | lecture incrémentale (curseur) par `Ofs.Scheduler` |
+| Table d'événements ou outbox côté ERP | lecture incrémentale (curseur) par `Usine.Scheduler` |
 | Base accessible en réplica | CDC (Debezium, par exemple) vers un bus, puis le trigger provider |
 | Rien de tout ça | polling delta (`modifiedSince`) par cron, avec un état de curseur persisté |
 
@@ -236,8 +235,9 @@ slots:
 ```
 
 ```yaml
-# orchestrateurs/achats-equipe/assembly.yaml : ce que l'atelier produit
-x-ofs-assembly: "1"
+# orchestrateurs/achats-equipe/flux.yaml : ce que l'atelier produit
+usine: "0.1"
+kind: flux
 name: achats-equipe
 tier: team                     # personal | team | production
 recipe: recipe/demande-achat@^1
@@ -254,7 +254,7 @@ slots:
 policies: [policy/quatre-yeux-financier@^1]
 ```
 
-Puis `ofs compile` : **assembly → arbre OFS v0.1** (`factory.yaml`, `workers/`, `automations/`, `scorers/`…) + `factory.lock` + IR.
+Puis `usine compile` : **flux.yaml + briques → modèle canonique** (workers résolus, blueprint abaissé, sources, politiques effectives) + `usine.lock` + `modelHash`.
 
 Autres notices envisageables :
 
@@ -279,9 +279,9 @@ Autres notices envisageables :
 
 ### 8.2 Trois façons d'assembler, un seul format
 
-1. **Canvas visuel** (front `@ofs/web`) : glisser des briques, avec emboîtement vérifié en direct (sockets).
-2. **YAML** (`assembly.yaml`), avec LSP et autocomplétion.
-3. **Assistant conversationnel** : un orchestrateur OFS « assembleur » qui reçoit « je veux que chaque demande d'achat > 5 k€ soit analysée puis validée par mon manager » et **propose un `assembly.yaml`** en PR. La factory sert ainsi à construire des factories.
+1. **Canvas visuel** (front `@usine/web`) : glisser des briques, avec emboîtement vérifié en direct (sockets).
+2. **YAML** (`flux.yaml`), avec LSP et autocomplétion.
+3. **Assistant conversationnel** : un flux « assembleur » qui reçoit « je veux que chaque demande d'achat > 5 k€ soit analysée puis validée par mon manager » et **propose un `flux.yaml`** en PR. La factory sert ainsi à construire des factories.
 
 Les trois produisent le **même fichier**, versionné dans Git, et donc revu, diffé et annulable.
 
@@ -307,7 +307,7 @@ brouillon → validate (emboîtement + politiques) → preview (mode shadow, lec
 - **Mesure** : usage, coût, scores par orchestrateur et par brique. Les orchestrateurs inactifs sont archivés automatiquement.
 - **Promotion** : un orchestrateur personnel qui marche devient une recette du catalogue (bouton « proposer comme notice »).
 - **Briques certifiées = briques testées** : une brique `certified` embarque des fixtures, un scorer et une suite de benchmark. Une nouvelle version doit faire au moins aussi bien que la précédente (CI du catalogue).
-- **Semver + `factory.lock`** : la montée de version d'une brique arrive en PR sur chaque orchestrateur qui l'utilise (bot de mise à jour), avec `ofs plan` et un benchmark.
+- **Semver + `usine.lock`** : la montée de version d'une brique arrive en PR sur chaque orchestrateur qui l'utilise (bot de mise à jour), avec `usine plan` et un benchmark.
 
 ## 10. Impact sur l'architecture (docs 01 à 05)
 
@@ -319,15 +319,15 @@ brouillon → validate (emboîtement + politiques) → preview (mode shadow, lec
 | `Intake` | un événement peut matcher **N orchestrateurs** : fan-out puis claim |
 | `HumanGates` | nouveaux canaux : approbation ADO, workflow ERP, Teams |
 | `Governance` | scopes par brique, effets (`financial`, `write-sor`) → mode d'écriture minimal imposé |
-| Compilateur TS | nouvelle étape **assembly → OFS** avant la validation (vérification des sockets, des slots et des politiques) ; package `@ofs/bricks` |
-| Scale | beaucoup de **petits** orchestrateurs : IR en cache par `irHash`, pools de runners mutualisés, foreman léger (petit modèle) pour les recettes simples |
+| Compilateur TS | étape de **composition des briques** avant la validation (vérification des sockets, des slots et des politiques) ; package `@usine/bricks` |
+| Scale | beaucoup de **petits** orchestrateurs : modèle canonique en cache par `modelHash`, pools de runners mutualisés, foreman léger (petit modèle) pour les recettes simples |
 
-## 11. Contrat TS des briques (`@ofs/bricks`)
+## 11. Contrat TS des briques (`@usine/bricks`)
 
 Vérifié avec `tsc --strict` contre `effect@3.22`.
 
 ```ts
-// @ofs/bricks — manifeste d'une brique + modèle pivot + port connecteur (côté TS)
+// @usine/bricks — manifeste d'une brique + modèle pivot + port connecteur (côté TS)
 import { Context, Data, Effect, Schema, Stream } from "effect"
 
 // ---------- Types d'entités pivot : le "pas de vis" commun entre briques ----------
@@ -363,7 +363,7 @@ export const BrickKind = Schema.Literal(
 export const Certification = Schema.Literal("experimental", "team", "certified")
 
 export const BrickManifest = Schema.Struct({
-  "x-ofs-brick": Schema.Literal("1"),
+  usine: Schema.Literal("0.1"),
   id: Schema.String.pipe(Schema.pattern(/^[a-z0-9-]+\/[a-z0-9-]+$/)), // "<domaine>/<nom>"
   version: Schema.String,                                            // semver
   kind: BrickKind,
@@ -418,7 +418,7 @@ export class ConnectorError extends Data.TaggedError("ConnectorError")<{
   readonly detail: string
 }> {}
 
-export class SourceOfTruth extends Context.Tag("@ofs/bricks/SourceOfTruth")<SourceOfTruth, {
+export class SourceOfTruth extends Context.Tag("@usine/bricks/SourceOfTruth")<SourceOfTruth, {
   readonly system: string                                              // "azure-devops", "erp-interne"
   readonly get: (ref: CanonicalRef) => Effect.Effect<unknown, ConnectorError>
   readonly query: (entity: EntityType, filter: Record<string, unknown>) => Stream.Stream<unknown, ConnectorError>
@@ -437,7 +437,7 @@ export class SourceOfTruth extends Context.Tag("@ofs/bricks/SourceOfTruth")<Sour
 Les lots 8 (packs) et 4 (intake) du doc [05](./05-roadmap.md) se précisent ainsi :
 
 - **Lot 4 bis : connecteur Azure DevOps** : service hooks, filtres, serveur MCP de lecture, écriture avec `rev`, claim par tag, gate par état, projection par commentaire. C'est le premier connecteur, car ADO sert à la fois de forge et de board, ce qui permet de valider tout le modèle.
-- **Lot 8 (refondu) : briques + atelier** : `@ofs/bricks`, modèle pivot v1 (`WorkItem`, `Document`, `Approval`, `CodeChange`, `Message`), compilation assembly → OFS, BC `BrickCatalog` et `Workshop`, canvas, tiers et promotions, mode shadow.
+- **Lot 8 (refondu) : briques + atelier** : `@usine/bricks`, modèle pivot v1 (`WorkItem`, `Document`, `Approval`, `CodeChange`, `Message`), compilation flux + briques → modèle canonique, BC `BrickCatalog` et `Workshop`, canvas, tiers et promotions, mode shadow.
 - **Lot 8 bis : connecteur ERP** : selon les capacités réelles de l'ERP (§6.4), en commençant en `read-only`, puis `via-gate` ; `BusinessRecord` et les sous-types Achats.
 - **Lot 9** : assistant d'assemblage conversationnel.
 

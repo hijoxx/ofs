@@ -1,27 +1,27 @@
 # 03 — Toolchain TypeScript + Effect
 
 > Même stack front / TS que WOW : npm workspaces + **turbo**, TypeScript strict, **Effect 3** (`Context.Tag` pour les ports, `Layer` pour les adapters, `Data.TaggedError` pour les erreurs, `Schema` pour les contrats), React + un équivalent de `@wow/effect-react` (`RemoteData`, hooks), ESLint, Vitest.
-> Les blocs complets `@ofs/ir`, `@ofs/compiler` et `@ofs/run-agent` ci-dessous **compilent** (vérifiés avec `tsc --strict --exactOptionalPropertyTypes` contre `effect@3.22`). Le bloc « Composition » est illustratif : il référence des adapters à écrire.
+> Les blocs complets `@usine/ir`, `@usine/compiler` et `@usine/run-agent` ci-dessous **compilent** (vérifiés avec `tsc --strict --exactOptionalPropertyTypes` contre `effect@3.22`). Le bloc « Composition » est illustratif : il référence des adapters à écrire.
 
 ## 1. Packages
 
 ```text
 ts/
 ├── packages/
-│   ├── ir/              @ofs/ir           Effect Schema de la Factory IR → JSON Schema → génération C#
-│   ├── spec/            @ofs/spec         JSON Schemas OFS v0.1 vendorisés + fixtures de conformité
-│   ├── compiler/        @ofs/compiler     domaine (règles OFS-xxx) + ports + use case compileFactory + adapters
-│   ├── packs/           @ofs/packs        résolution des packs métier, overlays, paramètres (cf. 04)
-│   ├── cli/             @ofs/cli          @effect/cli : validate | plan | graph | explain | compile | pack
-│   ├── lsp/             @ofs/lsp          diagnostics OFS-xxx, autocomplétion, go-to-definition (worker, stage, runner)
+│   ├── ir/              @usine/ir           Effect Schema du modèle canonique → JSON Schema → génération C#
+│   ├── spec/            @usine/spec         JSON Schemas du format Usine + fixtures par règle USN
+│   ├── compiler/        @usine/compiler     domaine (règles USN-xxx) + ports + use case compileFactory + adapters
+│   ├── packs/           @usine/packs        résolution des packs métier, overlays, paramètres (cf. 04)
+│   ├── cli/             @usine/cli          @effect/cli : validate | plan | graph | explain | compile | pack
+│   ├── lsp/             @usine/lsp          diagnostics USN-xxx, autocomplétion, go-to-definition (worker, stage, runner)
 │   ├── vscode/          ofs-vscode        extension (embarque le LSP + visualiseur de blueprint)
-│   ├── github-action/   @ofs/action       validate + plan commentés sur la PR, benchmark ciblé
-│   ├── run-agent/       @ofs/run-agent    agent dans la sandbox : prépare le workspace, lance le harness, streame
+│   ├── github-action/   @usine/action       validate + plan commentés sur la PR, benchmark ciblé
+│   ├── run-agent/       @usine/run-agent    agent dans la sandbox : prépare le workspace, lance le harness, streame
 │   ├── harness-claude-code/ harness-codex/ harness-gemini/   un Layer `Harness` par agent
 │   ├── effect-react/    (ou réutiliser @wow/effect-react)
 │   └── ui-library/      (ou réutiliser @wow/ui-library)
 └── apps/
-    └── web/             @ofs/web          console : factories, blueprint live, inbox des gates, scores, benchmarks
+    └── web/             @usine/web          console : factories, blueprint live, inbox des gates, scores, benchmarks
 ```
 
 Même découpage hexagonal qu'en C#, appliqué à chaque package TS non trivial :
@@ -43,16 +43,16 @@ Règles (équivalent TS des règles WOW) :
 - `dependency-cruiser` remplace NetArchTest : `domain` n'importe rien, `application` n'importe que `domain` et `ports`, et `adapters` n'est importé que par la racine de composition ;
 - Stryker JS avec les mêmes seuils que le C#.
 
-## 2. `@ofs/ir` : le contrat unique
+## 2. `@usine/ir` : le contrat unique
 
 L'IR est la **seule** chose que le backend C# consomme. On la définit en Effect Schema, puis :
 
 1. `JSONSchema.make(FactoryIr)` → `ir.schema.json` (committé et versionné : `irVersion`) ;
 2. génération des records C# (`NJsonSchema` ou `quicktype`) dans `FactoryCatalog.Infrastructure/Compiler/Generated` ;
-3. `tests/conformance/*/expected.ir.json` est rejoué des deux côtés (`Ofs.Contract.Tests`).
+3. `tests/conformance/*/expected.ir.json` est rejoué des deux côtés (`Usine.Contract.Tests`).
 
 ```ts
-// @ofs/ir — contrat unique TS ↔ C# (exporté en JSON Schema)
+// @usine/ir — contrat unique TS ↔ C# (exporté en JSON Schema)
 import { Schema } from "effect"
 
 export const WorkerName = Schema.NonEmptyString.pipe(Schema.brand("WorkerName"))
@@ -74,7 +74,7 @@ export const Harness = Schema.Struct({
   })),
 })
 
-/** Config effective d'un worker, héritage §4 déjà appliqué, avec provenance par champ. */
+/** Config effective d'un worker, héritage (doc 10 §7) déjà appliqué, avec provenance par champ. */
 export const ResolvedWorker = Schema.Struct({
   name: WorkerName,
   role: Schema.Literal("foreman", "triage", "spec", "implement", "review", "verify", "custom"),
@@ -89,7 +89,7 @@ export const ResolvedWorker = Schema.Struct({
     deniedHosts: Schema.Array(Schema.String),
   })),
   skills: Schema.Array(Schema.Struct({ name: Schema.String, origin: Schema.Literal("worker", "factory", "pack") })),
-  provenance: Schema.Record({ key: Schema.String, value: Schema.String }), // "runner" → "factory.yaml#workerDefaults"
+  provenance: Schema.Record({ key: Schema.String, value: Schema.String }), // "runner" → "flux.yaml#defaults"
 })
 
 export const EdgeTarget = Schema.Union(StageName, Schema.Literal("end"))
@@ -116,7 +116,7 @@ export const FactoryIr = Schema.Struct({
   irVersion: Schema.Literal("1"),
   specVersion: Schema.Literal("0.1"),
   name: Schema.NonEmptyString,
-  irHash: Schema.String,
+  modelHash: Schema.String,
   workers: Schema.Array(ResolvedWorker),
   blueprint: Schema.optional(Schema.Unknown),  // ScopeNode (schéma récursif via Schema.suspend en vrai)
   automations: Schema.Array(Schema.Unknown),
@@ -129,10 +129,10 @@ export const FactoryIr = Schema.Struct({
 export type FactoryIr = typeof FactoryIr.Type
 ```
 
-## 3. `@ofs/compiler` : hexagonal en Effect
+## 3. `@usine/compiler` : hexagonal en Effect
 
 ```ts
-// @ofs/compiler — hexagonal : domaine pur + ports (Context.Tag) + use case + adapters (Layer)
+// @usine/compiler — hexagonal : domaine pur + ports (Context.Tag) + use case + adapters (Layer)
 import { Array as Arr, Context, Data, Effect, Layer } from "effect"
 import type { FactoryIr } from "./ir.js"
 
@@ -144,7 +144,7 @@ export class SchemaViolation extends Data.TaggedError("SchemaViolation")<{
   readonly path: string; readonly pointer: string; readonly message: string
 }> {}
 export class InvariantViolation extends Data.TaggedError("InvariantViolation")<{
-  readonly code: `OFS-${string}`; readonly path: string; readonly message: string
+  readonly code: `USN-${string}`; readonly path: string; readonly message: string
 }> {}
 export class PackResolutionError extends Data.TaggedError("PackResolutionError")<{
   readonly pack: string; readonly reason: string
@@ -165,49 +165,49 @@ export interface FactoryTree {
   readonly files: ReadonlySet<string>
 }
 
-/** Une règle = une phrase normative MUST de SPEC.md. */
+/** Une règle = un invariant de la spécification (doc 10 §8). */
 export interface InvariantRule {
-  readonly code: `OFS-${string}`
-  readonly specRef: string                  // ex. "§5.2"
+  readonly code: `USN-${string}`
+  readonly specRef: string                  // ex. "10§8"
   readonly check: (tree: FactoryTree) => ReadonlyArray<InvariantViolation>
 }
 
 export const exactlyOneForeman: InvariantRule = {
-  code: "OFS-W001",
-  specRef: "§5.2",
+  code: "USN-W001",
+  specRef: "10§8",
   check: (tree) => {
     const foremen = tree.workers.filter((w) => (w.frontmatter as { workerRole?: string } | null)?.workerRole === "foreman")
     return foremen.length === 1
       ? []
-      : [new InvariantViolation({ code: "OFS-W001", path: "workers/", message: `Expected exactly one foreman, found ${foremen.length}` })]
+      : [new InvariantViolation({ code: "USN-W001", path: "workers/", message: `Expected exactly one foreman, found ${foremen.length}` })]
   },
 }
 
 // ---------- Ports (secondaires) ----------
-export class FactorySource extends Context.Tag("@ofs/compiler/FactorySource")<FactorySource, {
+export class FactorySource extends Context.Tag("@usine/compiler/FactorySource")<FactorySource, {
   readonly list: (root: string) => Effect.Effect<ReadonlyArray<SourceFile>, ParseError>
 }>() {}
 
-export class DocumentParser extends Context.Tag("@ofs/compiler/DocumentParser")<DocumentParser, {
+export class DocumentParser extends Context.Tag("@usine/compiler/DocumentParser")<DocumentParser, {
   /** YAML strict (clés dupliquées refusées), frontmatter `---`, normalisation CRLF → LF. */
   readonly parse: (file: SourceFile) => Effect.Effect<ParsedDocument, ParseError>
 }>() {}
 
-export class SchemaValidator extends Context.Tag("@ofs/compiler/SchemaValidator")<SchemaValidator, {
+export class SchemaValidator extends Context.Tag("@usine/compiler/SchemaValidator")<SchemaValidator, {
   readonly validate: (doc: ParsedDocument) => Effect.Effect<void, SchemaViolation>
 }>() {}
 
-export class PackResolver extends Context.Tag("@ofs/compiler/PackResolver")<PackResolver, {
-  /** Applique les packs métier déclarés en x-ofs.packs (cf. docs/04). Retourne un arbre OFS v0.1 pur. */
+export class PackResolver extends Context.Tag("@usine/compiler/PackResolver")<PackResolver, {
+  /** Applique les packs métier déclarés en packs (cf. docs/04). Retourne un arbre composé, conforme au modèle. */
   readonly apply: (tree: FactoryTree) => Effect.Effect<FactoryTree, PackResolutionError>
 }>() {}
 
-export class InvariantRules extends Context.Tag("@ofs/compiler/InvariantRules")<
+export class InvariantRules extends Context.Tag("@usine/compiler/InvariantRules")<
   InvariantRules, ReadonlyArray<InvariantRule>
 >() {}
 
-export class IrEmitter extends Context.Tag("@ofs/compiler/IrEmitter")<IrEmitter, {
-  /** Héritage §4, lowering du blueprint, JSON canonique, sha256. */
+export class IrEmitter extends Context.Tag("@usine/compiler/IrEmitter")<IrEmitter, {
+  /** Héritage, lowering du blueprint, JSON canonique, sha256. */
   readonly emit: (tree: FactoryTree) => Effect.Effect<FactoryIr>
 }>() {}
 
@@ -243,19 +243,19 @@ Composition (adapters réels) :
 
 ```ts
 const NodeCompilerLive = Layer.mergeAll(
-  NodeFactorySource,        // @effect/platform FileSystem, ne suit pas les symlinks (§2)
-  YamlDocumentParser,       // `yaml` avec uniqueKeys: true (§3)
-  AjvSchemaValidator,       // Ajv 2020 + schémas vendorisés de @ofs/spec
+  NodeFactorySource,        // @effect/platform FileSystem, ne suit pas les liens symboliques
+  YamlDocumentParser,       // `yaml` avec uniqueKeys: true
+  AjvSchemaValidator,       // Ajv 2020 + schémas vendorisés de @usine/spec
   PackResolverLive,         // cf. docs/04
   Layer.succeed(InvariantRules, AllOfsV01Rules),
-  CanonicalIrEmitter,       // héritage §4 + lowering + sha256
+  CanonicalIrEmitter,       // héritage + lowering + sha256
 )
 compileFactory("./factory").pipe(Effect.provide(NodeCompilerLive))
 ```
 
-Le backend C# appelle `ofs compile --json --packs <lock>` (adapter `NodeOfsCompilerAdapter`) : **une seule implémentation de la spec**.
+Le backend C# appelle `usine compile --json --packs <lock>` (adapter `NodeOfsCompilerAdapter`) : **une seule implémentation de la spec**.
 
-### Héritage §4 : à implémenter comme une table de stratégies, pas comme des `if`
+### Héritage : à implémenter comme une table de stratégies, pas comme des `if`
 
 | Champ | Stratégie | Détail |
 |---|---|---|
@@ -266,12 +266,12 @@ Le backend C# appelle `ofs compile --json --packs <lock>` (adapter `NodeOfsCompi
 | skills | `shadowByName` | worker > pack > factory |
 | `model` vs `harness` | `exclusive` | `model: X` ⇒ `{ type: <runtime default>, model: X }` |
 
-Chaque valeur résolue garde sa **provenance** (`ResolvedWorker.provenance`), qu'on affiche avec `ofs explain`.
+Chaque valeur résolue garde sa **provenance** (`ResolvedWorker.provenance`), qu'on affiche avec `usine explain`.
 
-## 4. `@ofs/run-agent` : dans la sandbox
+## 4. `@usine/run-agent` : dans la sandbox
 
 ```ts
-// @ofs/run-agent — tourne DANS la sandbox ; parle au control plane C# (Ofs.RunGateway.Api)
+// @usine/run-agent — tourne DANS la sandbox ; parle au control plane C# (Usine.RunGateway.Api)
 import { Context, Data, Effect, Schema, Stream } from "effect"
 import { ResolvedWorker } from "./ir.js"
 
@@ -294,13 +294,13 @@ export interface HarnessSession {
 }
 
 /** Port : un harness d'agent (Claude Code, Codex, Gemini CLI, …). Un Layer par implémentation. */
-export class Harness extends Context.Tag("@ofs/run-agent/Harness")<Harness, {
+export class Harness extends Context.Tag("@usine/run-agent/Harness")<Harness, {
   readonly type: string
   readonly run: (session: HarnessSession) => Stream.Stream<TranscriptEvent, HarnessError>
 }>() {}
 
 /** Port : canal vers le control plane C#. */
-export class ControlPlane extends Context.Tag("@ofs/run-agent/ControlPlane")<ControlPlane, {
+export class ControlPlane extends Context.Tag("@usine/run-agent/ControlPlane")<ControlPlane, {
   readonly fetchAssignment: Effect.Effect<HarnessSession>
   readonly publish: (event: TranscriptEvent) => Effect.Effect<void>
   readonly complete: (outputs: unknown) => Effect.Effect<void>
@@ -319,13 +319,13 @@ export const runAssignment = Effect.gen(function* () {
 - `HarnessCodexLive`, `HarnessGeminiLive` et les autres pilotent le CLI correspondant et parsent sa sortie JSON vers `TranscriptEvent`.
 - Le transcript **normalisé** est ce qui rend les scorers et les benchmarks comparables d'un harness à l'autre.
 
-## 5. Front `@ofs/web`
+## 5. Front `@usine/web`
 
 React + Vite + `@wow/ui-library` / `@wow/i18n` (même règle WOW : **jamais d'identifiant brut affiché**, tout passe par l'i18n). Les appels API sont des `Effect` consommés via `RemoteData`.
 
 | Écran | Contenu |
 |---|---|
-| Factories | versions (SHA, `irHash`), diff sémantique entre versions, statut canary |
+| Flux | versions (SHA, `modelHash`), diff sémantique entre versions, statut canary |
 | Blueprint live | graphe (rendu de l'IR), position des tâches en cours, déviations surlignées |
 | Inbox des gates | gates ouvertes avec contexte et réponse structurée |
 | Runs | transcript, coût, artefacts, scores |
