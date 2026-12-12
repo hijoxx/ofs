@@ -87,6 +87,13 @@ kind: flux
 name: formation-alice
 owner: alice.martin                  # identité (Entra ID) ; ou équipe
 tier: personal                       # personal | team | production
+lifetime: persistent                 # persistent | once (tâche ponctuelle : compilée, exécutée une fois, gardée pour l'audit)
+origin:                              # d'où vient le flux (audit, amélioration de l'assistant)
+  type: prompt                       # prompt | atelier | yaml
+  text: "Chaque fois qu'on me demande un tuto dans Teams, …"
+views:                               # présentation du suivi, sans effet sur l'exécution
+  default: inbox                     # inbox | kanban | blueprint | list | teams-only
+  teams: notifications               # none | notifications | gates
 description: Vidéos de démo à partir des demandes Teams, publiées dans le LMS.
 
 defaults:                            # hérités par tous les workers du flux (§7)
@@ -207,6 +214,8 @@ Chaque valeur compilée garde sa **provenance** (fichier et champ d'origine), af
 |---|---|
 | `USN-F001` | `flux.yaml` déclare `usine`, `kind: flux`, `name`, `owner`, `tier` |
 | `USN-F002` | `tier: personal` ⇒ aucun mode d'écriture `direct` vers une source de vérité |
+| `USN-F003` | `lifetime: once` ⇒ aucun déclencheur permanent ; la version éphémère est conservée dans l'historique d'audit |
+| `USN-F004` | `origin.type: prompt` ⇒ `origin.text` présent (demande d'origine conservée) |
 | `USN-W001` | chaque scope a exactement un worker pilote ; un worker ne pilote pas un scope qui le contient (acyclicité) |
 | `USN-B001` | noms d'étapes uniques, non vides, sans `/`, différents de `start` et `end` |
 | `USN-B002` | `end` atteignable depuis `start` dans chaque scope |

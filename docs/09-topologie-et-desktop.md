@@ -117,6 +117,7 @@ Une app desktop **Tauri + Rust**, sur le même modèle que le client desktop de 
 
 | Module | Rôle | Techno |
 |---|---|---|
+| **Accueil « Que doit faire ta factory ? »** | une demande en langage naturel : l'assistant assemble un flux permanent ou lance une tâche ponctuelle, avec les briques communes ; résumé des droits et test à blanc avant activation ; choix de la vue de suivi (Inbox, Kanban, Blueprint, Liste, Teams seulement) | front React + assistant (flux « assembleur ») + compilateur embarqué |
 | **Atelier** | construire et modifier ses flux ; validation en direct | front React + compilateur `@usine/compiler` (TS/Effect) embarqué |
 | **Ma console** | flux, tâches, gates, artefacts, notifications | front React, API du runtime central |
 | **Nœud d'exécution** | exécute les étapes placées sur le poste (Premiere, fichiers locaux, outils sous licence) | runtime Rust (comme `wow-desktop-runtime`) + `@usine/run-agent` (TS) lancé en process, détection des outils installés |
