@@ -26,6 +26,7 @@ Plateforme **interne** d'orchestration d'agents : chaque personne et chaque équ
 | [09 — Topologie et Usine Desktop](./docs/09-topologie-et-desktop.md) | Une app pour tous, des flux par personne ; conception vs exécution ; central vs local ; app desktop ; profils `server` / `local` |
 | [12 — Catalogue pour un SaaS de 250 personnes](./docs/12-catalogue-saas-250.md) | Services à la personne, avocats, experts-comptables : contraintes des secteurs, environ 130 briques par métier et par vague, packs verticaux, programmes réglementaires, qui maintient quoi |
 | [13 — Exemples Warp adaptés](./docs/13-exemples-warp-adaptes.md) | Les 22 exemples de Warp expliqués, leur équivalent chez vous (ADO, Teams, ERP), 6 flux pour le pilote, 3 flux réécrits dans notre format, et les règles d'écriture des prompts à reprendre |
+| [14 — La pile dans le code](./docs/14-pile-dans-le-code.md) | Les 6 couches de la pile « factory » (00 à 05) projetées sur les bounded contexts, packages, hôtes et dépôts ; arborescence ; règles de dépendance testées ; où tourne chaque couche |
 
 ## Exemples de code
 
