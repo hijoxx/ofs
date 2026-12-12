@@ -25,3 +25,9 @@ Plateforme **interne** d'orchestration d'agents : chaque personne et chaque équ
 | [08 — Outils et artefacts](./docs/08-outils-et-artefacts.md) | Outils métier en 5 niveaux d'intégration, où ils tournent, artefacts lourds, exemple du formateur |
 | [09 — Topologie et Usine Desktop](./docs/09-topologie-et-desktop.md) | Une app pour tous, des flux par personne ; conception vs exécution ; central vs local ; app desktop ; profils `server` / `local` |
 | [12 — Catalogue pour un SaaS de 250 personnes](./docs/12-catalogue-saas-250.md) | Services à la personne, avocats, experts-comptables : contraintes des secteurs, environ 130 briques par métier et par vague, packs verticaux, programmes réglementaires, qui maintient quoi |
+
+## Exemples de code
+
+| Exemple | Contenu |
+|---|---|
+| [`samples/incident-bot`](./samples/incident-bot) | Bot Teams (Microsoft 365 Agents SDK) qui déclare des incidents dans Azure DevOps ou l'ERP : domaine, use cases, adapters, gate 4 yeux, idempotence, 15 tests. `dotnet test` |

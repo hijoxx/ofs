@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\Incidents.Application\Incidents.Application.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Incidents.Infrastructure.UnitTests" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Azure.Identity" Version="1.21.0" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Binder" Version="11.0.1" />
+    <PackageReference Include="Microsoft.Extensions.Http.Resilience" Version="11.1.0" />
+    <PackageReference Include="Microsoft.Extensions.Options.DataAnnotations" Version="11.0.1" />
+  </ItemGroup>
+</Project>

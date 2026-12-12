@@ -1,0 +1,28 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/teams/v1.19/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.19",
+  "version": "0.1.0",
+  "id": "<guid-de-l-app-teams>",
+  "developer": {
+    "name": "<votre-entreprise>",
+    "websiteUrl": "https://intranet.example",
+    "privacyUrl": "https://intranet.example/confidentialite",
+    "termsOfUseUrl": "https://intranet.example/conditions"
+  },
+  "name": { "short": "Usine", "full": "Usine : incidents et validations" },
+  "description": {
+    "short": "Déclarer des incidents et valider les étapes des flux Usine.",
+    "full": "Bot interne : déclaration d'incidents vers Azure DevOps ou l'ERP, et gates de validation des flux Usine."
+  },
+  "icons": { "outline": "outline.png", "color": "color.png" },
+  "accentColor": "#2F5BEA",
+  "bots": [
+    {
+      "botId": "<client-id-de-l-application-entra-du-bot>",
+      "scopes": [ "personal", "team", "groupChat" ],
+      "supportsFiles": false,
+      "isNotificationOnly": false
+    }
+  ],
+  "validDomains": []
+}

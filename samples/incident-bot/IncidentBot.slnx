@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Incidents.Application/Incidents.Application.csproj" />
+    <Project Path="src/Incidents.Domain/Incidents.Domain.csproj" />
+    <Project Path="src/Incidents.Infrastructure/Incidents.Infrastructure.csproj" />
+    <Project Path="src/Incidents.Teams/Incidents.Teams.csproj" />
+    <Project Path="src/Usine.Kernel.Shared/Usine.Kernel.Shared.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Incidents.Application.UnitTests/Incidents.Application.UnitTests.csproj" />
+    <Project Path="tests/Incidents.Infrastructure.UnitTests/Incidents.Infrastructure.UnitTests.csproj" />
+  </Folder>
+</Solution>
