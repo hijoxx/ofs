@@ -33,3 +33,4 @@ Plateforme **interne** d'orchestration d'agents : chaque personne et chaque équ
 | Exemple | Contenu |
 |---|---|
 | [`samples/incident-bot`](./samples/incident-bot) | Bot Teams (Microsoft 365 Agents SDK) qui déclare des incidents dans Azure DevOps ou l'ERP : domaine, use cases, adapters, gate 4 yeux, idempotence, 15 tests. `dotnet test` |
+| [`design/maquettes`](./design/maquettes) | Sources de la planche de maquettes (écrans, blueprints, schémas d'architecture) et scripts qui génèrent les graphes |

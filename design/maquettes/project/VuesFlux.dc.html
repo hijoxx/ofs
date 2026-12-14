@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Vues du flux</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F7F9}
+a{color:#2F5BEA}a:hover{color:#1E3FB0}
+h1,h2,h3{font-family:'Space Grotesk',Inter,sans-serif}
+.card{background:#fff;border:1px solid #DDE1E7;border-radius:12px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:500;white-space:nowrap}
+.btn{padding:8px 14px;border-radius:8px;border:none;background:#2F5BEA;color:#fff;font:inherit;font-weight:500;cursor:pointer}
+.btn2{padding:8px 14px;border-radius:8px;border:1px solid #DDE1E7;background:#fff;color:#14161A;font:inherit;font-weight:500;cursor:pointer}
+.col{flex:1 1 170px;min-width:0;background:#EEF0F3;border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.kc{background:#fff;border:1px solid #DDE1E7;border-radius:8px;padding:10px;font-size:13px;line-height:1.4}
+.lr{display:grid;grid-template-columns:repeat(6, minmax(0, 1fr));gap:8px;padding:10px 12px;border-bottom:1px solid #EEF0F3;font-size:13px;align-items:center}
+</style>
+</helmet>
+<div style="min-height: 100vh; font-family: Inter, system-ui, sans-serif; color: #14161A; font-size: 14px; display: flex; flex-direction: column">
+<div style="background: #14161A; color: #E9EAEE; padding: 8px 16px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 13px">
+<b style="font-family: 'Space Grotesk', sans-serif">Usine Desktop</b>
+<span style="margin-left: auto; color: #A9AEB8">Alice Martin · Formation · données fictives</span>
+</div>
+<main style="flex: 1; width: 100%; max-width: 1280px; margin: 0 auto; padding: 24px 32px 48px; box-sizing: border-box; display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px">
+<div><h1 style="margin: 0; font-size: 24px">formation-tutos-teams</h1><div style="font-size: 13px; color: #5B6270; margin-top: 4px">Flux personnel · actif sur ton poste · vue par défaut : Inbox</div></div>
+<div role="tablist" aria-label="Vue" style="display: flex; gap: 4px; background: #E7E9ED; padding: 3px; border-radius: 10px">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="4">
+<button type="button" role="tab" aria-selected="{{t.on}}" onClick="{{t.pick}}" style="padding: 7px 14px; border-radius: 8px; border: none; font: inherit; font-size: 13px; cursor: pointer; background: {{t.bg}}; color: {{t.fg}}; font-weight: {{t.weight}}">{{t.label}}</button>
+</sc-for>
+</div>
+</div>
+<sc-if value="{{isInbox}}" hint-placeholder-val="{{ true }}">
+<section style="display: flex; flex-direction: column; gap: 10px">
+<div class="card" style="padding: 16px 18px; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; border-left: 4px solid #C2410C"><span class="chip" style="background: #FFF4E5; color: #8A3B00">Relecture</span><span style="flex: 1 1 300px"><b>« Lettrage automatique » · démo v2 prête</b><br><span style="font-size: 13px; color: #5B6270">6 min 40 · scorer : approuvé · expire dans 5 jours</span></span><a class="btn" href="Formation.dc.html" style="text-decoration: none">Relire</a></div>
+<div class="card" style="padding: 16px 18px; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; border-left: 4px solid #2F5BEA"><span class="chip" style="background: #E8EEFD; color: #1E3FB0">Question</span><span style="flex: 1 1 300px"><b>Quel catalogue LMS pour « Paramétrer la TVA » ?</b><br><span style="font-size: 13px; color: #5B6270">L'assistant hésite entre deux catalogues</span></span><button type="button" class="btn2">Prise en main</button><button type="button" class="btn2">Nouveautés</button></div>
+<div class="card" style="padding: 16px 18px; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; border-left: 4px solid #B42318"><span class="chip" style="background: #FDECEC; color: #8F1D15">Échec</span><span style="flex: 1 1 300px"><b>Captation interrompue · « Importer un FEC »</b><br><span style="font-size: 13px; color: #5B6270">recette-compta.interne ne répond pas depuis 10:02</span></span><button type="button" class="btn2">Relancer</button></div>
+<div class="card" style="padding: 14px 18px; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; opacity: 0.85"><span class="chip" style="background: #E7F5EC; color: #15633A">Publié</span><span style="flex: 1 1 300px">« Clôture simplifiée » est en ligne dans le LMS · 2 vues</span></div>
+</section>
+</sc-if>
+<sc-if value="{{isKanban}}" hint-placeholder-val="{{ false }}">
+<section style="display: flex; gap: 10px; overflow-x: auto; align-items: flex-start">
+<div class="col"><b style="font-size: 13px">Plan · 1</b><div class="kc">Rapprochement bancaire<br><span style="color: #5B6270; font-size: 12px">demandé par Karim · il y a 1 h</span></div></div>
+<div class="col"><b style="font-size: 13px">Captation · 1</b><div class="kc" style="border-color: #F3B4AE">Importer un FEC<br><span style="color: #8F1D15; font-size: 12px">échec : recette indisponible</span></div></div>
+<div class="col"><b style="font-size: 13px">Montage · 1</b><div class="kc">Paramétrer la TVA<br><span style="color: #5B6270; font-size: 12px">sous-titres en cours</span></div></div>
+<div class="col"><b style="font-size: 13px">Relecture · 1</b><div class="kc" style="border-color: #F0B37E; background: #FFF8F1">Lettrage automatique<br><span style="color: #8A3B00; font-size: 12px">attend ta relecture</span></div></div>
+<div class="col"><b style="font-size: 13px">Publication · 0</b></div>
+<div class="col"><b style="font-size: 13px">Terminé · 3</b><div class="kc">Clôture simplifiée</div><div class="kc">Créer un dossier client</div><div class="kc">Inviter un collaborateur</div></div>
+</section>
+</sc-if>
+<sc-if value="{{isBlueprint}}" hint-placeholder-val="{{ false }}">
+<section class="card" style="padding: 0; overflow: hidden">
+<div style="width: 100%; height: 826px; overflow: hidden">
+<div style="width: 960px; transform: scale(0.6); transform-origin: 0 0">
+<dc-import name="BlueprintFormation" mode="live" hint-size="960px,1376px"></dc-import>
+</div>
+</div>
+</section>
+</sc-if>
+<sc-if value="{{isListe}}" hint-placeholder-val="{{ false }}">
+<section class="card" style="padding: 0; overflow-x: auto">
+<div class="lr" style="font-weight: 600; color: #5B6270; font-size: 12px; background: #FAFBFC"><span>Tâche</span><span>Étape</span><span>Démarrée</span><span>Durée</span><span>Coût</span><span>Score</span></div>
+<div class="lr"><b>Lettrage automatique</b><span>Relecture</span><span>hier 16:20</span><span>42 min</span><span>2,10 €</span><span style="color: #15633A">approuvé</span></div>
+<div class="lr"><b>Paramétrer la TVA</b><span>Montage</span><span>10:40</span><span>18 min</span><span>1,30 €</span><span>—</span></div>
+<div class="lr"><b>Importer un FEC</b><span style="color: #8F1D15">Captation (échec)</span><span>09:55</span><span>7 min</span><span>0,40 €</span><span>—</span></div>
+<div class="lr"><b>Rapprochement bancaire</b><span>Plan</span><span>11:02</span><span>3 min</span><span>0,10 €</span><span>—</span></div>
+<div class="lr" style="border-bottom: none"><b>Clôture simplifiée</b><span>Terminé</span><span>lundi</span><span>55 min</span><span>2,60 €</span><span style="color: #15633A">approuvé</span></div>
+</section>
+</sc-if>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { view: 'inbox' }; }
+  renderVals() {
+    const v = this.state.view;
+    const tabs = [['inbox', 'Inbox · 3'], ['kanban', 'Kanban'], ['blueprint', 'Blueprint'], ['liste', 'Liste détaillée']].map(([k, label]) => ({
+      label, on: k === v, bg: k === v ? '#ffffff' : 'transparent', fg: k === v ? '#14161A' : '#5B6270', weight: k === v ? 600 : 400,
+      pick: () => this.setState({ view: k }),
+    }));
+    return { tabs, isInbox: v === 'inbox', isKanban: v === 'kanban', isBlueprint: v === 'blueprint', isListe: v === 'liste' };
+  }
+}
+</script>
+</body>
+</html>

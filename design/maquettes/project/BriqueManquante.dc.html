@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Brique manquante</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F7F9}
+a{color:#2F5BEA}a:hover{color:#1E3FB0}
+h1,h2,h3{font-family:'Space Grotesk',Inter,sans-serif}
+.card{background:#fff;border:1px solid #DDE1E7;border-radius:12px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:500;white-space:nowrap}
+.node{background:#fff;border:1px solid #C9CED6;border-radius:10px;padding:10px 14px;font-size:13px}
+.mono{font-family:'JetBrains Mono',monospace;font-size:12px;color:#5B6270}
+</style>
+</helmet>
+<div style="min-height: 100vh; font-family: Inter, system-ui, sans-serif; color: #14161A; font-size: 14px; display: flex; flex-direction: column">
+<div style="background: #14161A; color: #E9EAEE; padding: 8px 16px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 13px">
+<b style="font-family: 'Space Grotesk', sans-serif">Usine Desktop</b>
+<span style="margin-left: auto; color: #A9AEB8">Nadia Benali · Implémentation services à la personne</span>
+</div>
+<main style="flex: 1; width: 100%; max-width: 1180px; margin: 0 auto; padding: 28px 32px 48px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px">
+<div class="card" style="padding: 14px 18px; display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center">
+<span class="chip" style="background: #F3EEFC; color: #5B2DA8">Flux permanent</span>
+<span style="flex: 1 1 400px; font-size: 16px">« Chaque mois, récupère les plannings d'intervention exportés de l'outil du client et prépare un rapport d'heures par intervenant. »</span>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+<section class="card" style="flex: 1 1 360px; min-width: 0; padding: 20px; display: flex; flex-direction: column; gap: 10px; background-color: #F1F2F4; background-image: radial-gradient(#D3D6DC 1px, transparent 1px); background-size: 16px 16px">
+<h2 style="margin: 0 0 4px; font-size: 16px">Blueprint proposé · 4 briques sur 5</h2>
+<div class="node"><b>Début</b> · chaque 1er du mois<br><span class="mono">source/schedule@1.0</span></div>
+<div aria-hidden="true" style="text-align: center; color: #8A919E">↓</div>
+<div class="node" style="border: 2px dashed #B42318; background: #FFF5F4"><b style="color: #B42318">Récupérer les plannings</b><br><span class="mono" style="color: #B42318">aucune brique pour l'outil de planning du client</span></div>
+<div aria-hidden="true" style="text-align: center; color: #8A919E">↓</div>
+<div class="node"><b>Calcul des heures</b><br><span class="mono">worker/synthetiseur@1.2 + vertical/services-a-la-personne</span></div>
+<div aria-hidden="true" style="text-align: center; color: #8A919E">↓</div>
+<div class="node"><b>Rapport Excel</b><br><span class="mono">tool/office-docs@2.0</span></div>
+<div aria-hidden="true" style="text-align: center; color: #8A919E">↓</div>
+<div class="node"><b>Validation</b> · toi<br><span class="mono">gate/validation-simple@1.0</span></div>
+</section>
+<section style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 14px">
+<div class="card" style="padding: 18px 20px; display: flex; gap: 12px; align-items: flex-start">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#B42318" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v6M12 16.5v.5"></path></svg>
+<div style="line-height: 1.5"><b>Il me manque une brique pour lire l'outil de planning de ce client.</b><br><span style="color: #5B6270">Le catalogue n'a pas de connecteur pour cet outil. Choisis comment continuer :</span></div>
+</div>
+<sc-for list="{{options}}" as="o" hint-placeholder-count="3">
+<button type="button" onClick="{{o.pick}}" style="text-align: left; font: inherit; cursor: pointer; padding: 16px 18px; border-radius: 12px; border: {{o.border}}; background: {{o.bg}}; display: flex; flex-direction: column; gap: 6px; color: #14161A">
+<span style="display: flex; justify-content: space-between; gap: 10px; align-items: center; flex-wrap: wrap"><b style="font-size: 15px">{{o.title}}</b><span class="chip" style="background: {{o.tagBg}}; color: {{o.tagFg}}">{{o.tag}}</span></span>
+<span style="font-size: 13px; color: #3D4350; line-height: 1.5">{{o.desc}}</span>
+</button>
+</sc-for>
+<sc-if value="{{notDone}}" hint-placeholder-val="{{ true }}">
+<div><button type="button" onClick="{{confirm}}" style="padding: 10px 16px; border-radius: 8px; border: none; background: #2F5BEA; color: #fff; font: inherit; font-weight: 500; cursor: pointer">{{confirmLabel}}</button></div>
+</sc-if>
+<sc-if value="{{done}}" hint-placeholder-val="{{ false }}">
+<div style="padding: 12px 14px; border-radius: 10px; background: #E7F5EC; color: #15633A; font-size: 13px; font-weight: 500; line-height: 1.5">{{doneText}}</div>
+</sc-if>
+</section>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { pick: 0, done: false }; }
+  renderVals() {
+    const O = [
+      { title: 'Brique expérimentale minimale', tag: 'pour toi seule', tagBg: '#FFF4E5', tagFg: '#8A3B00',
+        desc: 'Une skill qui décrit l’export CSV de l’outil. Tu déposes le fichier, l’agent fait le reste. Utilisable uniquement dans tes flux personnels.',
+        label: 'Créer la brique expérimentale', result: 'Brique experimental/import-planning-csv créée. Le flux est prêt à tester à blanc avec l’export du mois dernier.' },
+      { title: 'Passage de main', tag: 'immédiat', tagBg: '#F1F2F4', tagFg: '#3D4350',
+        desc: 'Cette étape devient manuelle : le flux te demande le fichier chaque mois (dans Teams), puis reprend.',
+        label: 'Remplacer par un passage de main', result: 'Étape remplacée par gate/depot-fichier. Le flux te sollicitera le 1er de chaque mois.' },
+      { title: 'Demander au catalogue', tag: 'équipe plateforme', tagBg: '#E8EEFD', tagFg: '#1E3FB0',
+        desc: 'Ouvre un work item ADO pour un vrai connecteur, avec ta demande d’origine. Tu es prévenue quand la brique est publiée.',
+        label: 'Envoyer la demande', result: 'Work item ADO #9147 créé dans « Catalogue · demandes de briques » (3 autres personnes ont demandé le même outil).' },
+    ];
+    const options = O.map((o, i) => ({
+      ...o, border: i === this.state.pick ? '2px solid #2F5BEA' : '1px solid #DDE1E7', bg: i === this.state.pick ? '#F5F8FF' : '#ffffff',
+      pick: () => this.setState({ pick: i, done: false }),
+    }));
+    const cur = O[this.state.pick];
+    return { options, confirmLabel: cur.label, doneText: cur.result, done: this.state.done, notDone: !this.state.done, confirm: () => this.setState({ done: true }) };
+  }
+}
+</script>
+</body>
+</html>

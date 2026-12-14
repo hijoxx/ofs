@@ -163,7 +163,7 @@ blueprint:
           prompt: "Relire la démo."
           answer: { enum: [approved, revise], requireComment: false }
           approvers: "{{ params.approvers }}"
-          channel: [teams, web]
+          channel: [teams, web]              # teams | web | ado-pr-review | ado-workitem (D-011)
       to:
         - { stage: montage, when: "La gate a répondu « revise »." }
         - { stage: end, when: "La gate a répondu « approved »." }
@@ -237,6 +237,7 @@ La liste complète vit dans le code (une règle = un fichier, avec ses fixtures 
 - Les **transitions** sont choisies par le worker du scope parmi les arêtes sortantes, à partir des conditions en langage naturel. Le runtime **contraint** (seules les arêtes déclarées sont légales) et **journalise** (raison citée).
 - Une **déviation** (arête non déclarée) est soumise à la politique du flux : `allow`, `warn` (journalisée) ou `deny`.
 - Une **gate** suspend l'étape jusqu'à une réponse conforme à `answer` ; les arêtes suivantes peuvent tester la réponse.
+- **Canaux de gate ADO** (D-011) : avec `ado-pr-review`, la gate correspond au vote des approbateurs sur la PR liée à l'étape (relecteurs obligatoires, votes réinitialisés à chaque push) : « Approuvé » vaut `approved` pour **la révision votée**, « Attend l'auteur » vaut `revise`. Avec `ado-workitem`, la gate est un work item « Validation » assigné à l'approbateur, dont l'état porte la réponse. Dans les deux cas l'état vit dans ADO : la gate survit à l'arrêt du poste qui l'a ouverte, et les minuteurs (relance, expiration, escalade) sont portés par un nœud toujours allumé.
 - Un scope imbriqué rend la main au scope parent en atteignant `end`.
 - Une étape non reliée à `start` PEUT être la cible directe d'un déclencheur ou d'un benchmark.
 

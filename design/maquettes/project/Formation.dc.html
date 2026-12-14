@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Orchestrateur Formation</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F7F9}
+a{color:#2F5BEA}a:hover{color:#1E3FB0}
+h1,h2,h3{font-family:'Space Grotesk',Inter,sans-serif}
+.card{background:#fff;border:1px solid #DDE1E7;border-radius:12px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:500;white-space:nowrap}
+.step{flex:1 1 120px;display:flex;flex-direction:column;gap:6px;font-size:13px}
+.bar{height:4px;border-radius:2px}
+</style>
+</helmet>
+<div style="min-height: 100vh; font-family: Inter, system-ui, sans-serif; color: #14161A; font-size: 14px">
+<header style="background: #ffffff; border-bottom: 1px solid #DDE1E7">
+<div style="max-width: 1360px; margin: 0 auto; padding: 14px 32px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px">
+<div style="display: flex; align-items: center; gap: 10px">
+<div style="width: 32px; height: 32px; border-radius: 8px; background: #14161A; color: #fff; display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 15px">U</div>
+<div style="font-weight: 600">Formation · Alice</div>
+<span class="chip" style="background: #F3EEFC; color: #5B2DA8">Personnel</span>
+<span class="chip" style="background: #F1F2F4; color: #3D4350">recette module-vidéo v1.2</span>
+</div>
+<nav style="display: flex; flex-wrap: wrap; gap: 20px">
+<a href="#" style="color: #14161A; font-weight: 600; text-decoration: none; border-bottom: 2px solid #2F5BEA; padding-bottom: 4px">Modules</a>
+<a href="#" style="color: #5B6270; text-decoration: none">Artefacts</a>
+<a href="#" style="color: #5B6270; text-decoration: none">Outils</a>
+</nav>
+<div style="margin-left: auto; display: flex; gap: 10px; align-items: center">
+<span class="chip" style="background: #FFF4E5; color: #8A3B00">Données fictives</span>
+<a href="Atelier.dc.html" style="padding: 9px 14px; border-radius: 8px; border: 1px solid #DDE1E7; background: #fff; color: #14161A; text-decoration: none; font-weight: 500">Modifier dans l'atelier</a>
+</div>
+</div>
+</header>
+<main style="max-width: 1360px; margin: 0 auto; padding: 28px 32px 48px; display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px">
+<div>
+<div style="font-size: 13px; color: #5B6270">Demandé dans Teams par Karim (Finance) · il y a 2 jours</div>
+<h1 style="margin: 4px 0 0; font-size: 28px">Saisir une note de frais dans l'ERP</h1>
+</div>
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<span class="chip" style="background: #E7F5EC; color: #15633A">Objectifs pédagogiques : 4</span>
+<span class="chip" style="background: #F1F2F4; color: #3D4350">Durée cible : 6 min</span>
+<span class="chip" style="background: #F1F2F4; color: #3D4350">Coût jusqu'ici : 2,30 €</span>
+<a href="BlueprintFormation.dc.html" class="chip" style="background: #E8EEFD; color: #1E3FB0; text-decoration: none">Ouvrir le blueprint</a>
+</div>
+</div>
+<section class="card" style="padding: 18px 20px">
+<div style="display: flex; flex-wrap: wrap; gap: 12px">
+<div class="step"><div class="bar" style="background: #15803D"></div><b>Plan pédagogique</b><span style="color: #5B6270">ingénieur-pédagogique</span></div>
+<div class="step"><div class="bar" style="background: #15803D"></div><b>Scénario de démo</b><span style="color: #5B6270">scénariste-démo</span></div>
+<div class="step"><div class="bar" style="background: #15803D"></div><b>Captation</b><span style="color: #5B6270">Playwright · recette ERP</span></div>
+<div class="step"><div class="bar" style="background: #15803D"></div><b>Montage auto</b><span style="color: #5B6270">ffmpeg + Whisper</span></div>
+<div class="step"><div class="bar" style="background: #C2410C"></div><b style="color: #8A3B00">Relecture</b><span style="color: #8A3B00">gate · vous</span></div>
+<div class="step"><div class="bar" style="background: #DDE1E7"></div><b style="color: #5B6270">Finition Premiere</b><span style="color: #5B6270">optionnelle · poste</span></div>
+<div class="step"><div class="bar" style="background: #DDE1E7"></div><b style="color: #5B6270">Publication LMS</b><span style="color: #5B6270">via gate</span></div>
+</div>
+</section>
+<div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+<section class="card" style="flex: 999 1 640px; min-width: 0; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px">
+<h2 style="margin: 0; font-size: 17px">Relecture · démo v2</h2>
+<span style="font-size: 12px; color: #5B6270">demo-v2.mp4 · 6 min 15 · sous-titres FR</span>
+</div>
+<div style="position: relative; aspect-ratio: 16 / 9; background: #1B1E24; border-radius: 10px; overflow: hidden">
+<div style="position: absolute; left: 6%; top: 8%; right: 6%; bottom: 22%; background: #F3F4F6; border-radius: 6px; padding: 18px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; gap: 8px; align-items: center"><div style="width: 90px; height: 10px; background: #2F5BEA; border-radius: 3px"></div><div style="width: 60px; height: 10px; background: #C9CED6; border-radius: 3px"></div><div style="width: 60px; height: 10px; background: #C9CED6; border-radius: 3px"></div></div>
+<div style="font-weight: 600; font-size: 15px; color: #14161A">Nouvelle note de frais</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+<div style="height: 30px; background: #fff; border: 1px solid #C9CED6; border-radius: 4px"></div>
+<div style="height: 30px; background: #fff; border: 2px solid #2F5BEA; border-radius: 4px"></div>
+<div style="height: 30px; background: #fff; border: 1px solid #C9CED6; border-radius: 4px"></div>
+<div style="height: 30px; background: #fff; border: 1px solid #C9CED6; border-radius: 4px"></div>
+</div>
+<div style="width: 120px; height: 30px; background: #2F5BEA; border-radius: 4px; margin-top: auto"></div>
+</div>
+<div style="position: absolute; left: 50%; bottom: 7%; transform: translateX(-50%); background: rgba(0,0,0,0.75); color: #fff; padding: 6px 12px; border-radius: 4px; font-size: 14px; white-space: nowrap">Saisissez ensuite le montant TTC du justificatif.</div>
+</div>
+<div style="display: flex; align-items: center; gap: 12px">
+<button type="button" aria-label="Lire la vidéo" style="width: 36px; height: 36px; border-radius: 50%; border: none; background: #14161A; color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z"></path></svg></button>
+<div style="position: relative; flex: 1; height: 8px; background: #EEF0F3; border-radius: 4px">
+<div style="width: 27%; height: 8px; background: #2F5BEA; border-radius: 4px"></div>
+<div style="position: absolute; left: 27%; top: -4px; width: 4px; height: 16px; background: #C2410C; border-radius: 2px"></div>
+<div style="position: absolute; left: 51%; top: -4px; width: 4px; height: 16px; background: #C2410C; border-radius: 2px"></div>
+</div>
+<span style="font-size: 13px; color: #5B6270; font-variant-numeric: tabular-nums">01:42 / 06:15</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{comments}}" as="c" hint-placeholder-count="2">
+<div style="display: flex; gap: 12px; align-items: flex-start; padding: 10px 12px; border: 1px solid #F0B37E; background: #FFF8F1; border-radius: 8px; font-size: 13px">
+<span class="chip" style="background: #FDE7D3; color: #8A3B00">{{c.time}}</span>
+<span style="line-height: 1.5">{{c.text}}</span>
+</div>
+</sc-for>
+</div>
+<div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap">
+<label for="newc" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Nouveau commentaire</label>
+<input id="newc" value="{{draft}}" onChange="{{onDraft}}" placeholder="Commentaire à 01:42…" style="flex: 1 1 260px; padding: 9px 12px; border: 1px solid #DDE1E7; border-radius: 8px; font: inherit">
+<button type="button" onClick="{{addComment}}" style="padding: 9px 14px; border-radius: 8px; border: 1px solid #DDE1E7; background: #fff; font: inherit; cursor: pointer">Ajouter</button>
+</div>
+<sc-if value="{{showButtons}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; gap: 8px; flex-wrap: wrap; padding-top: 4px; border-top: 1px solid #EEF0F3">
+<button type="button" onClick="{{approve}}" style="margin-top: 10px; padding: 10px 16px; border-radius: 8px; border: none; background: #15803D; color: #fff; font: inherit; font-weight: 500; cursor: pointer">Approuver et publier</button>
+<button type="button" onClick="{{revise}}" style="margin-top: 10px; padding: 10px 16px; border-radius: 8px; border: 1px solid #DDE1E7; background: #fff; font: inherit; font-weight: 500; cursor: pointer">Demander une révision</button>
+<button type="button" onClick="{{finish}}" style="margin-top: 10px; padding: 10px 16px; border-radius: 8px; border: 1px solid #DDE1E7; background: #fff; font: inherit; font-weight: 500; cursor: pointer">Finir dans Premiere</button>
+</div>
+</sc-if>
+<sc-if value="{{showResult}}" hint-placeholder-val="{{ false }}">
+<div style="padding: 10px 12px; border-radius: 8px; background: #E8EEFD; color: #1E3FB0; font-size: 13px; font-weight: 500">{{result}}</div>
+</sc-if>
+</section>
+<aside style="flex: 1 1 340px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+<section class="card" style="padding: 20px">
+<h2 style="margin: 0 0 12px; font-size: 17px">Artefacts</h2>
+<div style="display: flex; flex-direction: column; gap: 10px; font-size: 13px">
+<div style="display: flex; justify-content: space-between; gap: 8px"><span><b>demo-v2.mp4</b><br><span style="color: #5B6270">vidéo · 412 Mo · issu de timeline-v2</span></span><span class="chip" style="background: #FDE7D3; color: #8A3B00">en relecture</span></div>
+<div style="display: flex; justify-content: space-between; gap: 8px"><span><b>timeline-v2.otio</b><br><span style="color: #5B6270">timeline · importable dans Premiere</span></span><span class="chip" style="background: #F1F2F4; color: #3D4350">v2</span></div>
+<div style="display: flex; justify-content: space-between; gap: 8px"><span><b>sous-titres-fr.vtt</b><br><span style="color: #5B6270">Whisper · 98 % synchronisés</span></span><span class="chip" style="background: #E7F5EC; color: #15633A">ok</span></div>
+<div style="display: flex; justify-content: space-between; gap: 8px"><span><b>captures/ (14)</b><br><span style="color: #5B6270">Playwright · recette ERP</span></span><span class="chip" style="background: #E7F5EC; color: #15633A">ok</span></div>
+<div style="display: flex; justify-content: space-between; gap: 8px"><span><b>quiz.qti</b><br><span style="color: #5B6270">5 questions · lié aux objectifs</span></span><span class="chip" style="background: #E7F5EC; color: #15633A">ok</span></div>
+</div>
+</section>
+<section class="card" style="padding: 20px">
+<h2 style="margin: 0 0 12px; font-size: 17px">Outils</h2>
+<div style="display: flex; flex-direction: column; gap: 10px; font-size: 13px">
+<div style="display: flex; justify-content: space-between; gap: 8px"><span>Playwright recorder<br><span style="color: #5B6270">MCP · cloud Linux</span></span><span class="chip" style="background: #E7F5EC; color: #15633A">prêt</span></div>
+<div style="display: flex; justify-content: space-between; gap: 8px"><span>ffmpeg · Whisper<br><span style="color: #5B6270">CLI · cloud Linux / GPU</span></span><span class="chip" style="background: #E7F5EC; color: #15633A">prêt</span></div>
+<div style="display: flex; justify-content: space-between; gap: 8px"><span>Premiere Pro<br><span style="color: #5B6270">scripting · poste d'Alice (Windows)</span></span><span class="chip" style="background: #E7F5EC; color: #15633A">en ligne</span></div>
+<div style="display: flex; justify-content: space-between; gap: 8px"><span>LMS<br><span style="color: #5B6270">source de vérité · écriture via gate</span></span><span class="chip" style="background: #F1F2F4; color: #3D4350">connecté</span></div>
+</div>
+</section>
+<section class="card" style="padding: 20px">
+<h2 style="margin: 0 0 10px; font-size: 17px">Avis du scorer</h2>
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #3D4350"><b style="color: #15633A">Cohérence pédagogique : approuvé.</b> Les 4 objectifs sont couverts. La séquence 3 dépasse la durée cible de 40 s.</p>
+</section>
+</aside>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1220}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      decision: null,
+      draft: '',
+      comments: [
+        { time: '01:42', text: 'Ralentir ici : le clic sur « Catégorie » passe trop vite.' },
+        { time: '03:10', text: 'Masquer le nom du collaborateur sur la capture (donnée personnelle).' },
+      ],
+    };
+  }
+  renderVals() {
+    const d = this.state.decision;
+    const messages = {
+      approve: 'Approuvé · publication dans le LMS en attente de la gate « publication »',
+      revise: 'Révision demandée · le montage repart avec vos ' + this.state.comments.length + ' commentaires horodatés',
+      finish: 'Timeline v2 et rushes envoyés à Premiere sur votre poste · reprise après export',
+    };
+    return {
+      comments: this.state.comments,
+      draft: this.state.draft,
+      onDraft: (e) => this.setState({ draft: e.target.value }),
+      addComment: () => {
+        const t = this.state.draft.trim();
+        if (!t) return;
+        this.setState({ draft: '', comments: [...this.state.comments, { time: '01:42', text: t }] });
+      },
+      showButtons: !d,
+      showResult: !!d,
+      result: d ? messages[d] : '',
+      approve: () => this.setState({ decision: 'approve' }),
+      revise: () => this.setState({ decision: 'revise' }),
+      finish: () => this.setState({ decision: 'finish' }),
+    };
+  }
+}
+</script>
+</body>
+</html>

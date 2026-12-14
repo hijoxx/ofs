@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Usine Desktop</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E4E6EB}
+a{color:#2F5BEA}a:hover{color:#1E3FB0}
+h1,h2,h3{font-family:'Space Grotesk',Inter,sans-serif}
+.card{background:#fff;border:1px solid #DDE1E7;border-radius:12px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:500;white-space:nowrap}
+.nav{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;border:none;font:inherit;font-size:14px;text-align:left;cursor:pointer;text-decoration:none;color:#3D4350}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #EEF0F3;font-size:13px}
+.mono{font-family:'JetBrains Mono',monospace;font-size:12px}
+</style>
+</helmet>
+<div style="min-height: 100vh; font-family: Inter, system-ui, sans-serif; color: #14161A; font-size: 14px; display: flex; flex-direction: column">
+<div style="background: #14161A; color: #E9EAEE; padding: 8px 16px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 13px">
+<div style="display: flex; gap: 6px" aria-hidden="true"><span style="width: 11px; height: 11px; border-radius: 50%; background: #5B6270"></span><span style="width: 11px; height: 11px; border-radius: 50%; background: #5B6270"></span><span style="width: 11px; height: 11px; border-radius: 50%; background: #5B6270"></span></div>
+<b style="font-family: 'Space Grotesk', sans-serif">Usine Desktop</b>
+<span style="margin-left: auto; display: inline-flex; align-items: center; gap: 6px"><span style="width: 7px; height: 7px; border-radius: 50%; background: #4ADE80"></span>Connecté au runtime central</span>
+<span style="color: #A9AEB8">Alice Martin · Formation</span>
+</div>
+<div style="flex: 1; display: flex; flex-wrap: wrap">
+<nav aria-label="Navigation" style="flex: 1 1 230px; max-width: 250px; background: #F6F7F9; border-right: 1px solid #DDE1E7; padding: 16px 12px; display: flex; flex-direction: column; gap: 4px">
+<sc-for list="{{views}}" as="v" hint-placeholder-count="3">
+<button type="button" class="nav" onClick="{{v.pick}}" style="background: {{v.bg}}; color: {{v.fg}}; font-weight: {{v.weight}}">{{v.label}}</button>
+</sc-for>
+<a href="Atelier.dc.html" class="nav">Atelier</a>
+<div style="font-size: 12px; font-weight: 600; color: #5B6270; padding: 16px 12px 6px">Mes flux</div>
+<a href="Formation.dc.html" class="nav" style="justify-content: space-between">formation-alice <span class="chip" style="background: #F3EEFC; color: #5B2DA8">perso</span></a>
+<a href="#" class="nav" style="justify-content: space-between">veille-hebdo <span class="chip" style="background: #F3EEFC; color: #5B2DA8">perso</span></a>
+<div style="font-size: 12px; font-weight: 600; color: #5B6270; padding: 16px 12px 6px">Flux d'équipe</div>
+<a href="#" class="nav" style="justify-content: space-between">catalogue-formation <span class="chip" style="background: #E8EEFD; color: #1E3FB0">équipe</span></a>
+<div style="margin-top: auto; padding: 12px; border-radius: 10px; background: #fff; border: 1px solid #DDE1E7; font-size: 12px; line-height: 1.5">
+<b>Nœud local</b> · {{nodeLabel}}<br><span style="color: #5B6270">Premiere Pro exposé · 1 étape en cours</span>
+</div>
+</nav>
+<main style="flex: 999 1 640px; min-width: 0; padding: 28px 32px 40px; display: flex; flex-direction: column; gap: 20px; background: #F6F7F9">
+<sc-if value="{{isHome}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px">
+<div><h1 style="margin: 0; font-size: 26px">Bonjour Alice</h1><p style="margin: 6px 0 0; color: #5B6270">Même app que tout le monde : vos flux tournent ici, sur votre poste.</p></div>
+<span class="chip" style="background: #FFF4E5; color: #8A3B00">Données fictives</span>
+</div>
+<a href="Prompt.dc.html" class="card" style="display: flex; align-items: center; gap: 14px; padding: 18px 20px; text-decoration: none; color: #14161A; border: 2px solid #2F5BEA; box-shadow: 0 4px 16px rgba(20,22,26,0.06)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2F5BEA" stroke-width="2" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"></path></svg><span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><b style="font-family: 'Space Grotesk', sans-serif; font-size: 18px">Que doit faire ta factory ?</b><span style="font-size: 13px; color: #5B6270">Décris un travail : Usine assemble un flux avec les briques communes, ou lance une tâche ponctuelle.</span></span><span style="padding: 9px 14px; border-radius: 8px; background: #2F5BEA; color: #fff; font-weight: 500">Commencer</span></a>
+<div style="display: flex; flex-wrap: wrap; gap: 16px">
+<section class="card" style="flex: 1 1 360px; min-width: 0; padding: 18px">
+<h2 style="margin: 0 0 6px; font-size: 16px">Mes gates · 2</h2>
+<div class="row"><span><b>Relecture démo v2</b><br><span style="color: #5B6270">formation-alice · Saisir une note de frais</span></span><a href="TeamsGate.dc.html" style="padding: 7px 12px; border-radius: 8px; background: #2F5BEA; color: #fff; text-decoration: none; font-weight: 500">Relire</a></div>
+<div class="row" style="border-bottom: none"><span><b>Valider le module « Clôture mensuelle »</b><br><span style="color: #5B6270">catalogue-formation · vous êtes approbatrice</span></span><a href="#" style="padding: 7px 12px; border-radius: 8px; border: 1px solid #DDE1E7; color: #14161A; text-decoration: none; font-weight: 500">Ouvrir</a></div>
+</section>
+<section class="card" style="flex: 1 1 360px; min-width: 0; padding: 18px">
+<h2 style="margin: 0 0 6px; font-size: 16px">Sur ce poste</h2>
+<div class="row"><span>Finition Premiere · demo-v2<br><span style="color: #5B6270">étape placée sur votre poste (licence nominative)</span></span><b>42 %</b></div>
+<div style="height: 6px; background: #EEF0F3; border-radius: 3px"><div style="width: 42%; height: 6px; background: #2F5BEA; border-radius: 3px"></div></div>
+<div style="font-size: 12px; color: #5B6270; margin-top: 10px">Si vous éteignez le poste, la timeline vous sera livrée pour finir à la main.</div>
+</section>
+</div>
+<section class="card" style="padding: 18px">
+<h2 style="margin: 0 0 12px; font-size: 16px">Mes flux</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 12px">
+<a href="Formation.dc.html" style="flex: 1 1 220px; border: 1px solid #DDE1E7; border-radius: 10px; padding: 14px; color: #14161A; text-decoration: none; display: flex; flex-direction: column; gap: 6px"><b>formation-alice</b><span style="font-size: 13px; color: #5B6270">Teams → vidéo de démo → LMS</span><span style="font-size: 12px; color: #15633A">actif · 3 tâches</span></a>
+<a href="#" style="flex: 1 1 220px; border: 1px solid #DDE1E7; border-radius: 10px; padding: 14px; color: #14161A; text-decoration: none; display: flex; flex-direction: column; gap: 6px"><b>veille-hebdo</b><span style="font-size: 13px; color: #5B6270">synthèse des nouveautés ERP, lecture seule</span><span style="font-size: 12px; color: #5B6270">prochain run lundi 8:00</span></a>
+<a href="#" style="flex: 1 1 220px; border: 1px solid #DDE1E7; border-radius: 10px; padding: 14px; color: #14161A; text-decoration: none; display: flex; flex-direction: column; gap: 6px"><b>catalogue-formation</b><span style="font-size: 13px; color: #5B6270">flux d'équipe · vous approuvez</span><span style="font-size: 12px; color: #1E3FB0">équipe · 1 gate pour vous</span></a>
+<a href="Atelier.dc.html" style="flex: 1 1 220px; border: 2px dashed #C9CED6; border-radius: 10px; padding: 14px; color: #3D4350; text-decoration: none; display: flex; align-items: center; justify-content: center; font-weight: 500">+ Nouveau flux dans l'atelier</a>
+</div>
+</section>
+</div>
+</sc-if>
+<sc-if value="{{isNode}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px">
+<div><h1 style="margin: 0; font-size: 26px">Nœud d'exécution local</h1><p style="margin: 6px 0 0; color: #5B6270">Exécute uniquement les étapes de vos flux qui exigent ce poste. Aucun port entrant.</p></div>
+<button type="button" onClick="{{toggleNode}}" aria-pressed="{{nodeOn}}" style="display: inline-flex; align-items: center; gap: 10px; padding: 8px 14px; border-radius: 999px; border: 1px solid #DDE1E7; background: #fff; font: inherit; font-weight: 500; cursor: pointer"><span style="width: 36px; height: 20px; border-radius: 10px; background: {{switchBg}}; position: relative; display: inline-block"><span style="position: absolute; top: 2px; left: {{knobLeft}}; width: 16px; height: 16px; border-radius: 50%; background: #fff"></span></span>{{nodeLabel}}</button>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 16px">
+<section class="card" style="flex: 1 1 380px; min-width: 0; padding: 18px">
+<h2 style="margin: 0 0 4px; font-size: 16px">Outils détectés</h2>
+<div class="row"><span><b>Adobe Premiere Pro</b><br><span style="color: #5B6270">scripting · brique tool/premiere-pro</span></span><span class="chip" style="background: #E7F5EC; color: #15633A">exposé</span></div>
+<div class="row"><span><b>Adobe After Effects</b><br><span style="color: #5B6270">aucune brique ne l'utilise</span></span><span class="chip" style="background: #F1F2F4; color: #3D4350">non exposé</span></div>
+<div class="row"><span><b>ffmpeg 7.1</b><br><span style="color: #5B6270">utilisé en repli si le cloud est indisponible</span></span><span class="chip" style="background: #E7F5EC; color: #15633A">exposé</span></div>
+<div class="row" style="border-bottom: none"><span><b>Docker Desktop</b><br><span style="color: #5B6270">requis par le mode dev</span></span><span class="chip" style="background: #E7F5EC; color: #15633A">prêt</span></div>
+</section>
+<section class="card" style="flex: 1 1 320px; min-width: 0; padding: 18px">
+<h2 style="margin: 0 0 4px; font-size: 16px">Ce que vous autorisez</h2>
+<div class="row"><span>Dossiers partagés</span><span class="mono">D:\Formation\Rushes</span></div>
+<div class="row"><span>Exports</span><span class="mono">D:\Formation\Exports</span></div>
+<div class="row"><span>Horaires</span><b>8 h – 19 h, jours ouvrés</b></div>
+<div class="row" style="border-bottom: none"><span>Réseau sortant</span><b>runtime central uniquement</b></div>
+</section>
+</div>
+<section class="card" style="padding: 18px">
+<h2 style="margin: 0 0 10px; font-size: 16px">Journal du nœud</h2>
+<div style="display: flex; flex-direction: column; gap: 6px" class="mono">
+<div><span style="color: #5B6270">19:41:02</span> étape finition · demo-v2 reçue (formation-alice, tâche #T-2207)</div>
+<div><span style="color: #5B6270">19:41:05</span> timeline-v2.otio importée dans Premiere · 14 rushes liés</div>
+<div><span style="color: #5B6270">19:47:30</span> export en cours (preset « LMS 1080p ») · 42 %</div>
+</div>
+</section>
+</div>
+</sc-if>
+<sc-if value="{{isDev}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px">
+<div><h1 style="margin: 0; font-size: 26px">Mode dev</h1><p style="margin: 6px 0 0; color: #5B6270">Le même runtime, en profil local : SQLite, bus mémoire, Docker. Rien n'est publié.</p></div>
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<button type="button" onClick="{{runReplay}}" style="padding: 9px 14px; border-radius: 8px; border: none; background: #2F5BEA; color: #fff; font: inherit; font-weight: 500; cursor: pointer">{{replayLabel}}</button>
+<button type="button" style="padding: 9px 14px; border-radius: 8px; border: 1px solid #DDE1E7; background: #fff; font: inherit; font-weight: 500; cursor: pointer">Proposer au catalogue</button>
+</div>
+</div>
+<pre class="card mono" style="margin: 0; padding: 14px 16px; background: #14161A; color: #E9EAEE; border-color: #14161A; overflow-x: auto">ofs dev ./flux/formation-alice --replay teams:#formation --since 7d --sor lms=fake,erp=read-only</pre>
+<div style="display: flex; flex-wrap: wrap; gap: 16px">
+<section class="card" style="flex: 1 1 380px; min-width: 0; padding: 18px">
+<h2 style="margin: 0 0 4px; font-size: 16px">Rejeu · #formation, 7 derniers jours</h2>
+<div class="row"><span>Messages rejoués</span><b>{{replayed}}</b></div>
+<div class="row"><span>Demandes détectées (classifieur d'intention)</span><b>{{detected}}</b></div>
+<div class="row"><span>Tâches créées sur la version preview</span><b>{{tasks}}</b></div>
+<div class="row" style="border-bottom: none"><span>Coût estimé si publié</span><b>{{cost}}</b></div>
+</section>
+<section class="card" style="flex: 1 1 380px; min-width: 0; padding: 18px">
+<h2 style="margin: 0 0 4px; font-size: 16px">Écritures simulées (non envoyées)</h2>
+<div class="row"><span><b>LMS</b> · créerait le module « Saisir une note de frais »</span><span class="chip" style="background: #F1F2F4; color: #3D4350">fake</span></div>
+<div class="row"><span><b>Teams</b> · répondrait dans 2 fils de #formation</span><span class="chip" style="background: #F1F2F4; color: #3D4350">console</span></div>
+<div class="row" style="border-bottom: none"><span><b>ERP</b> · lecture des catégories de frais uniquement</span><span class="chip" style="background: #E8EEFD; color: #1E3FB0">lecture seule</span></div>
+</section>
+</div>
+</div>
+</sc-if>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":800}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { view: 'home', nodeOn: true, replayed: false }; }
+  renderVals() {
+    const views = [['home', 'Accueil'], ['node', 'Nœud local'], ['dev', 'Mode dev']].map(([k, label]) => {
+      const on = this.state.view === k;
+      return { label, bg: on ? '#E8EEFD' : 'transparent', fg: on ? '#1E3FB0' : '#3D4350', weight: on ? 600 : 400, pick: () => this.setState({ view: k }) };
+    });
+    const r = this.state.replayed;
+    return {
+      views,
+      isHome: this.state.view === 'home', isNode: this.state.view === 'node', isDev: this.state.view === 'dev',
+      nodeOn: this.state.nodeOn,
+      nodeLabel: this.state.nodeOn ? 'actif' : 'en pause',
+      switchBg: this.state.nodeOn ? '#15803D' : '#9AA0AA',
+      knobLeft: this.state.nodeOn ? '18px' : '2px',
+      toggleNode: () => this.setState({ nodeOn: !this.state.nodeOn }),
+      replayLabel: r ? 'Relancer le rejeu' : 'Lancer le rejeu',
+      runReplay: () => this.setState({ replayed: true }),
+      replayed: r ? '146' : '—', detected: r ? '4' : '—', tasks: r ? '3 (1 ignorée : doublon)' : '—', cost: r ? '≈ 6,80 € / semaine' : '—',
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Tâche ponctuelle</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F7F9}
+a{color:#2F5BEA}a:hover{color:#1E3FB0}
+h1,h2,h3{font-family:'Space Grotesk',Inter,sans-serif}
+.card{background:#fff;border:1px solid #DDE1E7;border-radius:12px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:500;white-space:nowrap}
+.btn{padding:10px 16px;border-radius:8px;border:none;background:#2F5BEA;color:#fff;font:inherit;font-weight:500;cursor:pointer}
+.btn2{padding:10px 16px;border-radius:8px;border:1px solid #DDE1E7;background:#fff;color:#14161A;font:inherit;font-weight:500;cursor:pointer}
+.row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #EEF0F3;font-size:13px}
+.tl{display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.45}
+</style>
+</helmet>
+<div style="min-height: 100vh; font-family: Inter, system-ui, sans-serif; color: #14161A; font-size: 14px; display: flex; flex-direction: column">
+<div style="background: #14161A; color: #E9EAEE; padding: 8px 16px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 13px">
+<b style="font-family: 'Space Grotesk', sans-serif">Usine Desktop</b>
+<span style="margin-left: auto; color: #A9AEB8">Julien Roche · Customer Success avocats</span>
+</div>
+<main style="flex: 1; width: 100%; max-width: 1180px; margin: 0 auto; padding: 28px 32px 48px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px">
+<div class="card" style="padding: 14px 18px; display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center">
+<span class="chip" style="background: #E8EEFD; color: #1E3FB0">Tâche ponctuelle</span>
+<span style="flex: 1 1 400px; font-size: 16px">« Résume les tickets du cabinet Delmas Avocats avant mon rendez-vous de 14 h. »</span>
+<span style="font-size: 12px; color: #5B6270">il y a 1 min · données fictives</span>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+<section class="card" style="flex: 999 1 600px; min-width: 0; padding: 22px; display: flex; flex-direction: column; gap: 14px">
+<h1 style="margin: 0; font-size: 22px">Cabinet Delmas Avocats · synthèse avant rendez-vous</h1>
+<p style="margin: 0; color: #5B6270">12 tickets sur 90 jours · produit Avocats · 14 utilisateurs actifs</p>
+<div>
+<h2 style="margin: 0 0 6px; font-size: 15px">Thèmes principaux</h2>
+<ul style="margin: 0; padding-left: 18px; line-height: 1.7">
+<li><b>Facturation des honoraires</b> (5 tickets) : confusion sur les factures d'acompte, résolue par paramétrage.</li>
+<li><b>Agenda des audiences</b> (4 tickets) : synchronisation avec Outlook, un bug ouvert (ADO #8812).</li>
+<li><b>Droits utilisateurs</b> (3 tickets) : nouveaux collaborateurs, demandes traitées.</li>
+</ul>
+</div>
+<div>
+<h2 style="margin: 0 0 6px; font-size: 15px">Points à aborder</h2>
+<ul style="margin: 0; padding-left: 18px; line-height: 1.7">
+<li>Annoncer le correctif de synchronisation de l'agenda (prévu dans la release du 18 décembre).</li>
+<li>Proposer la formation « factures d'acompte » (module LMS existant).</li>
+<li>Satisfaction en baisse sur le dernier trimestre : demander un retour direct.</li>
+</ul>
+</div>
+<div style="padding: 10px 12px; background: #F6F7F9; border-radius: 8px; font-size: 12px; color: #3D4350; line-height: 1.5">Sources : 12 tickets [outil support], configuration du tenant (paramètres uniquement), ADO #8812. <b>Aucun contenu de dossier du cabinet n'a été lu</b> (secret professionnel).</div>
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<button type="button" class="btn" onClick="{{openKeep}}">Garder comme flux</button>
+<button type="button" class="btn2">Copier</button>
+<button type="button" class="btn2">Relancer avec une précision</button>
+</div>
+<sc-if value="{{keep}}" hint-placeholder-val="{{ false }}">
+<div style="border: 2px solid #2F5BEA; border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+<b>Transformer en flux permanent</b>
+<div style="display: flex; flex-direction: column; gap: 4px"><label for="trig" style="font-size: 13px; font-weight: 600">Chaque fois que…</label><select id="trig" style="padding: 9px 10px; border: 1px solid #DDE1E7; border-radius: 8px; font: inherit"><option>un rendez-vous client apparaît dans mon agenda (2 h avant)</option><option>chaque lundi à 8 h pour mes comptes</option></select></div>
+<sc-if value="{{notSaved}}" hint-placeholder-val="{{ true }}"><div><button type="button" class="btn" onClick="{{save}}">Créer le flux « preparation-rdv-client »</button></div></sc-if>
+<sc-if value="{{saved}}" hint-placeholder-val="{{ false }}"><div style="padding: 10px 12px; border-radius: 8px; background: #E7F5EC; color: #15633A; font-size: 13px; font-weight: 600">Flux créé (personnel) · test à blanc proposé sur tes rendez-vous de la semaine passée</div></sc-if>
+</div>
+</sc-if>
+</section>
+<aside style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+<section class="card" style="padding: 18px; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 16px">Comment c'est fait</h2>
+<div class="tl"><span style="color: #15803D">✓</span><span><b>Demande comprise</b><br><span style="color: #5B6270">synthèse de compte client</span></span></div>
+<div class="tl"><span style="color: #15803D">✓</span><span><b>Flux éphémère généré</b><br><span style="color: #5B6270">recipe/revue-compte-client + vertical/avocats</span></span></div>
+<div class="tl"><span style="color: #15803D">✓</span><span><b>Validé par le compilateur</b><br><span style="color: #5B6270">politiques secret professionnel et accès tenant appliquées</span></span></div>
+<div class="tl"><span style="color: #15803D">✓</span><span><b>Exécuté sur ton poste</b><br><span style="color: #5B6270">lecture seule, aucune écriture</span></span></div>
+</section>
+<section class="card" style="padding: 18px">
+<h2 style="margin: 0 0 6px; font-size: 16px">Exécution</h2>
+<div class="row"><span style="color: #5B6270">Durée</span><b>48 s</b></div>
+<div class="row"><span style="color: #5B6270">Coût</span><b>0,12 €</b></div>
+<div class="row"><span style="color: #5B6270">Niveau de données</span><b>données client</b></div>
+<div class="row"><span style="color: #5B6270">Fournisseur de modèle</span><b>autorisé pour ce niveau (UE)</b></div>
+<div class="row" style="border-bottom: none"><span style="color: #5B6270">Trace d'audit</span><b>version éphémère e7c91b0</b></div>
+</section>
+</aside>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { keep: false, saved: false }; }
+  renderVals() {
+    return {
+      keep: this.state.keep, saved: this.state.saved, notSaved: !this.state.saved,
+      openKeep: () => this.setState({ keep: true }),
+      save: () => this.setState({ saved: true }),
+    };
+  }
+}
+</script>
+</body>
+</html>

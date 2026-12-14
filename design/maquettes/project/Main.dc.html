@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Orchestrateur Dev</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F7F9}
+a{color:#2F5BEA}a:hover{color:#1E3FB0}
+h1,h2,h3{font-family:'Space Grotesk',Inter,sans-serif}
+.card{background:#fff;border:1px solid #DDE1E7;border-radius:12px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:500;white-space:nowrap}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;font-size:13px}
+.t th{text-align:left;font-weight:600;color:#5B6270;font-size:12px;padding:10px 12px;border-bottom:1px solid #DDE1E7;background:#FAFBFC}
+.t td{padding:10px 12px;border-bottom:1px solid #EEF0F3;vertical-align:middle}
+.t tbody tr:last-child td{border-bottom:none}
+</style>
+</helmet>
+<div style="min-height: 100vh; font-family: Inter, system-ui, sans-serif; color: #14161A; font-size: 14px">
+<header style="background: #ffffff; border-bottom: 1px solid #DDE1E7">
+<div style="max-width: 1360px; margin: 0 auto; padding: 14px 32px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px">
+<div style="display: flex; align-items: center; gap: 10px">
+<div style="width: 32px; height: 32px; border-radius: 8px; background: #14161A; color: #fff; display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 15px">U</div>
+<div style="font-weight: 600">Dev Plateforme</div>
+<span class="chip" style="background: #E8EEFD; color: #1E3FB0">Production</span>
+<span class="chip" style="background: #F1F2F4; color: #3D4350">v 4ee7de6 · canary 10 %</span>
+</div>
+<nav style="display: flex; flex-wrap: wrap; gap: 20px; font-size: 14px">
+<a href="#" style="color: #14161A; font-weight: 600; text-decoration: none; border-bottom: 2px solid #2F5BEA; padding-bottom: 4px">Vue d'ensemble</a>
+<a href="#" style="color: #5B6270; text-decoration: none">Tâches</a>
+<a href="#" style="color: #5B6270; text-decoration: none">Gates</a>
+<a href="#" style="color: #5B6270; text-decoration: none">Évaluation</a>
+<a href="#" style="color: #5B6270; text-decoration: none">Benchmarks</a>
+</nav>
+<div style="margin-left: auto; display: flex; gap: 10px; align-items: center">
+<span class="chip" style="background: #FFF4E5; color: #8A3B00">Données fictives</span>
+<a href="Atelier.dc.html" style="padding: 9px 14px; border-radius: 8px; background: #2F5BEA; color: #ffffff; text-decoration: none; font-weight: 500">Ouvrir dans l'atelier</a>
+</div>
+</div>
+</header>
+<main style="max-width: 1360px; margin: 0 auto; padding: 28px 32px 48px; display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px">
+<div>
+<h1 style="margin: 0; font-size: 28px">Orchestrateur Dev</h1>
+<p style="margin: 6px 0 0; color: #5B6270">Recette <b style="color: #14161A">bug-to-pr</b> · bugs et stories Azure DevOps → PR vérifiée par pipeline</p>
+</div>
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<span class="chip" style="background: #E7F5EC; color: #15633A"><span style="width: 7px; height: 7px; border-radius: 50%; background: #15803D"></span>Azure DevOps</span>
+<span class="chip" style="background: #E7F5EC; color: #15633A"><span style="width: 7px; height: 7px; border-radius: 50%; background: #15803D"></span>Datadog · 37 alertes → 2 événements</span>
+<span class="chip" style="background: #E7F5EC; color: #15633A"><span style="width: 7px; height: 7px; border-radius: 50%; background: #15803D"></span>Teams · bot @Factory</span>
+</div>
+</div>
+<section style="display: flex; flex-wrap: wrap; gap: 16px">
+<div class="card" style="flex: 1 1 220px; padding: 18px"><div style="color: #5B6270; font-size: 13px">Tâches en cours</div><div style="font-family: 'Space Grotesk', sans-serif; font-size: 30px; font-weight: 600; margin-top: 6px">12</div><div style="font-size: 12px; color: #5B6270">dont 3 issues de Datadog</div></div>
+<div class="card" style="flex: 1 1 220px; padding: 18px"><div style="color: #5B6270; font-size: 13px">Gates en attente</div><div style="font-family: 'Space Grotesk', sans-serif; font-size: 30px; font-weight: 600; margin-top: 6px; color: #C2410C">{{pendingCount}}</div><div style="font-size: 12px; color: #5B6270">plus ancienne : 3 h</div></div>
+<div class="card" style="flex: 1 1 220px; padding: 18px"><div style="color: #5B6270; font-size: 13px">Qualité implémentation (7 j)</div><div style="font-family: 'Space Grotesk', sans-serif; font-size: 30px; font-weight: 600; margin-top: 6px">86 %</div><div style="font-size: 12px; color: #15633A">au-dessus du seuil de 80 %</div></div>
+<div class="card" style="flex: 1 1 220px; padding: 18px"><div style="color: #5B6270; font-size: 13px">Coût LLM (7 j)</div><div style="font-family: 'Space Grotesk', sans-serif; font-size: 30px; font-weight: 600; margin-top: 6px">412 €</div><div style="font-size: 12px; color: #5B6270">budget 600 € · 4,90 € / PR</div></div>
+</section>
+<section class="card" style="padding: 20px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap">
+<h2 style="margin: 0; font-size: 17px">Blueprint en direct</h2>
+<span style="font-size: 12px; color: #5B6270">Nombre de tâches par étape · le coordinateur choisit les transitions · <a href="BlueprintDev.dc.html">Ouvrir le blueprint</a></span>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: stretch; gap: 10px; margin-top: 16px">
+<div style="flex: 1 1 150px; border: 1px solid #DDE1E7; border-radius: 10px; padding: 12px"><div style="font-size: 12px; color: #5B6270">triage-worker</div><div style="font-weight: 600; margin-top: 2px">Triage</div><div style="font-size: 22px; font-family: 'Space Grotesk', sans-serif; font-weight: 600; margin-top: 8px">2</div></div>
+<div style="display: flex; align-items: center; color: #8A919E"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></div>
+<div style="flex: 1 1 150px; border: 1px solid #F0B37E; background: #FFF8F1; border-radius: 10px; padding: 12px"><div style="font-size: 12px; color: #5B6270">spec-writer</div><div style="font-weight: 600; margin-top: 2px">Spec</div><div style="font-size: 22px; font-family: 'Space Grotesk', sans-serif; font-weight: 600; margin-top: 8px">1</div><span class="chip" style="background: #FDE7D3; color: #8A3B00; margin-top: 6px">Gate : schéma</span></div>
+<div style="display: flex; align-items: center; color: #8A919E"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></div>
+<div style="flex: 1.4 1 220px; border: 1px solid #A9BDF5; background: #F5F8FF; border-radius: 10px; padding: 12px"><div style="font-size: 12px; color: #5B6270">scope imbriqué · tdd-implementer ⇄ architecture-reviewer</div><div style="font-weight: 600; margin-top: 2px">Implémentation ⟲ Revue</div><div style="font-size: 22px; font-family: 'Space Grotesk', sans-serif; font-weight: 600; margin-top: 8px">5</div><div style="font-size: 12px; color: #5B6270">2 boucles de revue en moyenne</div></div>
+<div style="display: flex; align-items: center; color: #8A919E"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></div>
+<div style="flex: 1 1 150px; border: 1px solid #DDE1E7; border-radius: 10px; padding: 12px"><div style="font-size: 12px; color: #5B6270">mutation-verifier</div><div style="font-weight: 600; margin-top: 2px">Vérification</div><div style="font-size: 22px; font-family: 'Space Grotesk', sans-serif; font-weight: 600; margin-top: 8px">2</div><div style="font-size: 12px; color: #5B6270">pipeline ADO + Stryker</div></div>
+<div style="display: flex; align-items: center; color: #8A919E"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></div>
+<div style="flex: 1 1 150px; border: 1px solid #DDE1E7; border-radius: 10px; padding: 12px"><div style="font-size: 12px; color: #5B6270">foreman</div><div style="font-weight: 600; margin-top: 2px">Livraison</div><div style="font-size: 22px; font-family: 'Space Grotesk', sans-serif; font-weight: 600; margin-top: 8px">2</div><div style="font-size: 12px; color: #5B6270">commentaire ADO + Teams</div></div>
+</div>
+</section>
+<div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+<section class="card" style="flex: 999 1 640px; min-width: 0; padding: 20px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 14px">
+<h2 style="margin: 0; font-size: 17px">Tâches en cours</h2>
+<span style="font-size: 12px; color: #5B6270">Source de vérité : Azure DevOps · projet Plateforme</span>
+</div>
+<div style="overflow-x: auto">
+<table class="t" style="min-width: 680px">
+<thead><tr>
+<th scope="col" style="width: 11%">Work item</th><th scope="col" style="width: 33%">Titre</th><th scope="col" style="width: 17%">Étape</th><th scope="col" style="width: 13%">Durée</th><th scope="col" style="width: 10%">Coût</th><th scope="col" style="width: 16%">Statut</th>
+</tr></thead>
+<tbody>
+<tr><th scope="row" style="text-align: left; font-weight: 600; padding: 10px 12px; border-bottom: 1px solid #EEF0F3">#4521</th><td>Doublon de paiement sur webhook rejoué</td><td>Implémentation ⟲ Revue</td><td>42 min</td><td>3,80 €</td><td><span class="chip" style="background: #E8EEFD; color: #1E3FB0">Revue n° 2</span></td></tr>
+<tr><th scope="row" style="text-align: left; font-weight: 600; padding: 10px 12px; border-bottom: 1px solid #EEF0F3">#4530</th><td>Ajout du champ TVA intracom (API publique)</td><td>Spec</td><td>3 h 05</td><td>1,20 €</td><td><span class="chip" style="background: #FDE7D3; color: #8A3B00">Attend une gate</span></td></tr>
+<tr><th scope="row" style="text-align: left; font-weight: 600; padding: 10px 12px; border-bottom: 1px solid #EEF0F3">#4533</th><td>Latence p95 &gt; 2 s sur /orders (Datadog)</td><td>Triage</td><td>4 min</td><td>0,10 €</td><td><span class="chip" style="background: #F1F2F4; color: #3D4350">Corrélé : 3 signaux</span></td></tr>
+<tr><th scope="row" style="text-align: left; font-weight: 600; padding: 10px 12px; border-bottom: 1px solid #EEF0F3">#4512</th><td>Migration EF Core : index manquant</td><td>Vérification</td><td>1 h 12</td><td>5,40 €</td><td><span class="chip" style="background: #E8EEFD; color: #1E3FB0">Pipeline en cours</span></td></tr>
+<tr><th scope="row" style="text-align: left; font-weight: 600; padding: 10px 12px; border-bottom: 1px solid #EEF0F3">#4498</th><td>Typo dans le mail de confirmation</td><td>Livraison</td><td>18 min</td><td>0,60 €</td><td><span class="chip" style="background: #E7F5EC; color: #15633A">PR !812 ouverte</span></td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<aside style="flex: 1 1 340px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+<section class="card" style="padding: 20px">
+<h2 style="margin: 0 0 4px; font-size: 17px">Gate · validation schéma</h2>
+<p style="margin: 0 0 12px; font-size: 13px; color: #5B6270">#4530 · la spec modifie un contrat d'API publique</p>
+<div style="background: #F6F7F9; border-radius: 8px; padding: 12px; font-size: 13px; line-height: 1.5">Ajoute <code>vatNumber</code> (optionnel) à <code>POST /orders</code>. Rétrocompatible. Migration : colonne nullable + index.</div>
+<sc-if value="{{showGateButtons}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap">
+<button type="button" onClick="{{approve}}" style="padding: 9px 14px; border-radius: 8px; border: none; background: #15803D; color: #fff; font: inherit; font-weight: 500; cursor: pointer">Approuver</button>
+<button type="button" onClick="{{revise}}" style="padding: 9px 14px; border-radius: 8px; border: 1px solid #DDE1E7; background: #fff; color: #14161A; font: inherit; font-weight: 500; cursor: pointer">Demander une révision</button>
+</div>
+<div style="font-size: 12px; color: #5B6270; margin-top: 8px">Aussi répondable dans Teams (carte adaptative) ou dans ADO</div>
+</sc-if>
+<sc-if value="{{showGateResult}}" hint-placeholder-val="{{ false }}">
+<div style="margin-top: 14px; padding: 10px 12px; border-radius: 8px; background: #E7F5EC; color: #15633A; font-size: 13px; font-weight: 500">{{gateResult}}</div>
+</sc-if>
+</section>
+<section class="card" style="padding: 20px">
+<h2 style="margin: 0 0 12px; font-size: 17px">Scorers (7 jours)</h2>
+<div style="display: flex; flex-direction: column; gap: 12px; font-size: 13px">
+<div><div style="display: flex; justify-content: space-between"><span>Qualité implémentation</span><b>86 %</b></div><div style="height: 6px; background: #EEF0F3; border-radius: 3px; margin-top: 6px"><div style="width: 86%; height: 6px; background: #2F5BEA; border-radius: 3px"></div></div></div>
+<div><div style="display: flex; justify-content: space-between"><span>Respect du layering hexagonal</span><b>94 %</b></div><div style="height: 6px; background: #EEF0F3; border-radius: 3px; margin-top: 6px"><div style="width: 94%; height: 6px; background: #2F5BEA; border-radius: 3px"></div></div></div>
+<div><div style="display: flex; justify-content: space-between"><span>Mutation ≥ 90 %</span><b>71 %</b></div><div style="height: 6px; background: #EEF0F3; border-radius: 3px; margin-top: 6px"><div style="width: 71%; height: 6px; background: #C2410C; border-radius: 3px"></div></div><div style="font-size: 12px; color: #8A3B00; margin-top: 4px">Sous le seuil : proposition d'amélioration ouverte (PR factory !34)</div></div>
+</div>
+</section>
+</aside>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1180}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { decision: null }; }
+  renderVals() {
+    const d = this.state.decision;
+    return {
+      pendingCount: d ? 2 : 3,
+      showGateButtons: !d,
+      showGateResult: !!d,
+      gateResult: d === 'approved' ? 'Approuvé · la tâche #4530 passe en Implémentation' : 'Révision demandée · retour à l’étape Spec avec votre commentaire',
+      approve: () => this.setState({ decision: 'approved' }),
+      revise: () => this.setState({ decision: 'revise' }),
+    };
+  }
+}
+</script>
+</body>
+</html>

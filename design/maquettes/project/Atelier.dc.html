@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Atelier d'assemblage</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F7F9}
+a{color:#2F5BEA}a:hover{color:#1E3FB0}
+h1,h2,h3{font-family:'Space Grotesk',Inter,sans-serif}
+.card{background:#fff;border:1px solid #DDE1E7;border-radius:12px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:500;white-space:nowrap}
+.tab{padding:7px 12px;border-radius:8px;border:none;font:inherit;font-size:13px;cursor:pointer}
+</style>
+</helmet>
+<div style="min-height: 100vh; font-family: Inter, system-ui, sans-serif; color: #14161A; font-size: 14px">
+<header style="background: #ffffff; border-bottom: 1px solid #DDE1E7">
+<div style="max-width: 1400px; margin: 0 auto; padding: 14px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px">
+<div style="display: flex; align-items: center; gap: 10px">
+<div style="width: 32px; height: 32px; border-radius: 8px; background: #14161A; color: #fff; display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 15px">U</div>
+<div><div style="font-weight: 600">Atelier · formation-alice</div><div style="font-size: 12px; color: #5B6270">Brouillon · recette module-vidéo@^1</div></div>
+</div>
+<div style="display: flex; gap: 4px; background: #F1F2F4; padding: 3px; border-radius: 10px" role="group" aria-label="Niveau">
+<button type="button" class="tab" style="background: #fff; color: #14161A; font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,0.08)">Personnel</button>
+<button type="button" class="tab" style="background: transparent; color: #5B6270">Équipe</button>
+<button type="button" class="tab" style="background: transparent; color: #5B6270">Production</button>
+</div>
+<div style="margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap">
+<button type="button" style="padding: 9px 14px; border-radius: 8px; border: 1px solid #DDE1E7; background: #fff; font: inherit; font-weight: 500; cursor: pointer">Valider</button>
+<button type="button" style="padding: 9px 14px; border-radius: 8px; border: 1px solid #DDE1E7; background: #fff; font: inherit; font-weight: 500; cursor: pointer">Tester à blanc</button>
+<button type="button" style="padding: 9px 14px; border-radius: 8px; border: none; background: #2F5BEA; color: #fff; font: inherit; font-weight: 500; cursor: pointer">Publier (PR)</button>
+</div>
+</div>
+</header>
+<main style="max-width: 1400px; margin: 0 auto; padding: 20px 24px 40px; display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+<aside class="card" style="flex: 1 1 260px; max-width: 300px; min-width: 0; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 16px">Catalogue de briques</h2>
+<label for="q" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Rechercher une brique</label>
+<input id="q" placeholder="Rechercher (ex. ERP, vidéo)…" style="padding: 8px 10px; border: 1px solid #DDE1E7; border-radius: 8px; font: inherit; font-size: 13px">
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+<sc-for list="{{cats}}" as="c" hint-placeholder-count="8">
+<button type="button" onClick="{{c.pick}}" class="tab" style="padding: 4px 10px; font-size: 12px; background: {{c.bg}}; color: {{c.fg}}">{{c.label}}</button>
+</sc-for>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{bricks}}" as="b" hint-placeholder-count="4">
+<div style="border: 1px solid #DDE1E7; border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 6px; cursor: grab">
+<div style="display: flex; justify-content: space-between; gap: 6px; align-items: center"><b style="font-size: 13px">{{b.name}}</b><span class="chip" style="background: {{b.certBg}}; color: {{b.certFg}}">{{b.cert}}</span></div>
+<div style="font-size: 12px; color: #5B6270; line-height: 1.4">{{b.desc}}</div>
+<div style="font-size: 11px; color: #3D4350; font-family: 'JetBrains Mono', monospace">{{b.io}}</div>
+</div>
+</sc-for>
+</div>
+</aside>
+<section style="flex: 999 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap">
+<div style="display: flex; gap: 4px; background: #F1F2F4; padding: 3px; border-radius: 10px" role="group" aria-label="Mode d'édition">
+<sc-for list="{{modes}}" as="m" hint-placeholder-count="3">
+<button type="button" onClick="{{m.pick}}" class="tab" style="background: {{m.bg}}; color: {{m.fg}}">{{m.label}}</button>
+</sc-for>
+</div>
+<span style="font-size: 12px; color: #5B6270">Les trois modes éditent le même fichier assembly.yaml</span>
+</div>
+<sc-if value="{{isCanvas}}" hint-placeholder-val="{{ true }}">
+<div class="card" style="padding: 0; overflow: hidden; position: relative">
+<div style="position: absolute; right: 12px; top: 12px; z-index: 2; display: flex; gap: 4px; align-items: center; background: #fff; border: 1px solid #DDE1E7; border-radius: 8px; padding: 4px 8px; font-size: 12px; color: #3D4350"><span aria-hidden="true">−</span><span>59 %</span><span aria-hidden="true">+</span></div>
+<div style="width: 614px; height: 812px; overflow: hidden">
+<div style="width: 1040px; transform: scale(0.59); transform-origin: 0 0">
+<div style="position: relative; width: 1040px; height: 1376px; background-color: #F1F2F4; background-image: radial-gradient(#D3D6DC 1px, transparent 1px); background-size: 16px 16px; font-family: Inter, system-ui, sans-serif; color: #14161A; overflow: hidden">
+<svg role="img" aria-label="Transition vers l étape suivante" width="8" height="55" viewBox="0 0 8 55" preserveAspectRatio="none" style="position: absolute; left: 446px; top: 208px; width: 8px; height: 55px; overflow: visible; fill: none; stroke: #8A919E; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-1" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#8A919E" stroke="none" style="stroke: none; fill: #8A919E; fill: context-stroke"/></marker></defs><path d="M 4 0 L 4 51" marker-end="url(#dc-arrow-head-filled-1)"></path></svg>
+<svg role="img" aria-label="Transition vers l étape suivante" width="8" height="55" viewBox="0 0 8 55" preserveAspectRatio="none" style="position: absolute; left: 446px; top: 360px; width: 8px; height: 55px; overflow: visible; fill: none; stroke: #8A919E; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-2" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#8A919E" stroke="none" style="stroke: none; fill: #8A919E; fill: context-stroke"/></marker></defs><path d="M 4 0 L 4 51" marker-end="url(#dc-arrow-head-filled-2)"></path></svg>
+<svg role="img" aria-label="Transition vers l étape suivante" width="8" height="55" viewBox="0 0 8 55" preserveAspectRatio="none" style="position: absolute; left: 446px; top: 512px; width: 8px; height: 55px; overflow: visible; fill: none; stroke: #8A919E; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-3" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#8A919E" stroke="none" style="stroke: none; fill: #8A919E; fill: context-stroke"/></marker></defs><path d="M 4 0 L 4 51" marker-end="url(#dc-arrow-head-filled-3)"></path></svg>
+<svg role="img" aria-label="Transition vers l étape suivante" width="8" height="55" viewBox="0 0 8 55" preserveAspectRatio="none" style="position: absolute; left: 446px; top: 664px; width: 8px; height: 55px; overflow: visible; fill: none; stroke: #8A919E; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-4" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#8A919E" stroke="none" style="stroke: none; fill: #8A919E; fill: context-stroke"/></marker></defs><path d="M 4 0 L 4 51" marker-end="url(#dc-arrow-head-filled-4)"></path></svg>
+<svg role="img" aria-label="Transition vers l étape suivante" width="8" height="55" viewBox="0 0 8 55" preserveAspectRatio="none" style="position: absolute; left: 446px; top: 816px; width: 8px; height: 55px; overflow: visible; fill: none; stroke: #8A919E; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-5" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#8A919E" stroke="none" style="stroke: none; fill: #8A919E; fill: context-stroke"/></marker></defs><path d="M 4 0 L 4 51" marker-end="url(#dc-arrow-head-filled-5)"></path></svg>
+<svg role="img" aria-label="Transition vers l étape suivante" width="8" height="55" viewBox="0 0 8 55" preserveAspectRatio="none" style="position: absolute; left: 446px; top: 1000px; width: 8px; height: 55px; overflow: visible; fill: none; stroke: #8A919E; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-6" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#8A919E" stroke="none" style="stroke: none; fill: #8A919E; fill: context-stroke"/></marker></defs><path d="M 4 0 L 4 51" marker-end="url(#dc-arrow-head-filled-6)"></path></svg>
+<svg role="img" aria-label="Transition vers l étape suivante" width="8" height="55" viewBox="0 0 8 55" preserveAspectRatio="none" style="position: absolute; left: 446px; top: 1184px; width: 8px; height: 55px; overflow: visible; fill: none; stroke: #8A919E; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-7" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#8A919E" stroke="none" style="stroke: none; fill: #8A919E; fill: context-stroke"/></marker></defs><path d="M 4 0 L 4 51" marker-end="url(#dc-arrow-head-filled-7)"></path></svg>
+<svg role="img" aria-label="Ajouter une source au début" width="43" height="8" viewBox="0 0 43 8" preserveAspectRatio="none" style="position: absolute; left: 216px; top: 156px; width: 43px; height: 8px; overflow: visible; fill: none; stroke: #2F5BEA; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 6 6"><defs><marker id="dc-arrow-head-filled-8" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#2F5BEA" stroke="none" style="stroke: none; fill: #2F5BEA; fill: context-stroke"/></marker></defs><path d="M 0 4 L 39 4" marker-end="url(#dc-arrow-head-filled-8)"></path></svg>
+<svg aria-hidden="true" width="48" height="8" viewBox="0 0 48 8" preserveAspectRatio="none" style="position: absolute; left: 212px; top: 956px; width: 48px; height: 8px; overflow: visible; fill: none; stroke: #C2410C; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 6 6"><path d="M 48 4 L 0 4"></path></svg>
+<svg aria-hidden="true" width="8" height="192" viewBox="0 0 8 192" preserveAspectRatio="none" style="position: absolute; left: 208px; top: 768px; width: 8px; height: 192px; overflow: visible; fill: none; stroke: #C2410C; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 6 6"><path d="M 4 192 L 4 0"></path></svg>
+<svg role="img" aria-label="De Relecture retour vers Montage, en cas de révision" width="47" height="8" viewBox="0 0 47 8" preserveAspectRatio="none" style="position: absolute; left: 212px; top: 764px; width: 47px; height: 8px; overflow: visible; fill: none; stroke: #C2410C; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 6 6"><defs><marker id="dc-arrow-head-filled-9" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#C2410C" stroke="none" style="stroke: none; fill: #C2410C; fill: context-stroke"/></marker></defs><path d="M 0 4 L 43 4" marker-end="url(#dc-arrow-head-filled-9)"></path></svg>
+<svg aria-hidden="true" width="188" height="8" viewBox="0 0 188 8" preserveAspectRatio="none" style="position: absolute; left: 640px; top: 308px; width: 188px; height: 8px; overflow: visible; fill: none; stroke: #8A919E; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><path d="M 0 4 L 188 4"></path></svg>
+<svg role="img" aria-label="De Plan vers Quiz, en parallèle" width="8" height="103" viewBox="0 0 8 103" preserveAspectRatio="none" style="position: absolute; left: 824px; top: 312px; width: 8px; height: 103px; overflow: visible; fill: none; stroke: #8A919E; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-10" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#8A919E" stroke="none" style="stroke: none; fill: #8A919E; fill: context-stroke"/></marker></defs><path d="M 4 0 L 4 99" marker-end="url(#dc-arrow-head-filled-10)"></path></svg>
+<svg aria-hidden="true" width="32" height="8" viewBox="0 0 32 8" preserveAspectRatio="none" style="position: absolute; left: 936px; top: 460px; width: 32px; height: 8px; overflow: visible; fill: none; stroke: #8A919E; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><path d="M 0 4 L 32 4"></path></svg>
+<svg aria-hidden="true" width="8" height="696" viewBox="0 0 8 696" preserveAspectRatio="none" style="position: absolute; left: 964px; top: 464px; width: 8px; height: 696px; overflow: visible; fill: none; stroke: #8A919E; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><path d="M 4 0 L 4 696"></path></svg>
+<svg role="img" aria-label="De Quiz vers Publication" width="327" height="8" viewBox="0 0 327 8" preserveAspectRatio="none" style="position: absolute; left: 641px; top: 1156px; width: 327px; height: 8px; overflow: visible; fill: none; stroke: #8A919E; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-11" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#8A919E" stroke="none" style="stroke: none; fill: #8A919E; fill: context-stroke"/></marker></defs><path d="M 327 4 L 4 4" marker-end="url(#dc-arrow-head-filled-11)"></path></svg>
+<svg aria-hidden="true" width="40" height="8" viewBox="0 0 40 8" preserveAspectRatio="none" style="position: absolute; left: 640px; top: 972px; width: 40px; height: 8px; overflow: visible; fill: none; stroke: #8A919E; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><path d="M 0 4 L 40 4"></path></svg>
+<svg aria-hidden="true" width="8" height="48" viewBox="0 0 8 48" preserveAspectRatio="none" style="position: absolute; left: 676px; top: 976px; width: 8px; height: 48px; overflow: visible; fill: none; stroke: #8A919E; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><path d="M 4 0 L 4 48"></path></svg>
+<svg role="img" aria-label="De Relecture vers Finition, si une finition est souhaitée" width="39" height="8" viewBox="0 0 39 8" preserveAspectRatio="none" style="position: absolute; left: 680px; top: 1020px; width: 39px; height: 8px; overflow: visible; fill: none; stroke: #8A919E; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-12" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#8A919E" stroke="none" style="stroke: none; fill: #8A919E; fill: context-stroke"/></marker></defs><path d="M 0 4 L 35 4" marker-end="url(#dc-arrow-head-filled-12)"></path></svg>
+<svg aria-hidden="true" width="8" height="38" viewBox="0 0 8 38" preserveAspectRatio="none" style="position: absolute; left: 824px; top: 1072px; width: 8px; height: 38px; overflow: visible; fill: none; stroke: #8A919E; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><path d="M 4 0 L 4 38"></path></svg>
+<svg role="img" aria-label="De Finition vers Publication" width="187" height="8" viewBox="0 0 187 8" preserveAspectRatio="none" style="position: absolute; left: 641px; top: 1106px; width: 187px; height: 8px; overflow: visible; fill: none; stroke: #8A919E; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-13" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#8A919E" stroke="none" style="stroke: none; fill: #8A919E; fill: context-stroke"/></marker></defs><path d="M 187 4 L 4 4" marker-end="url(#dc-arrow-head-filled-13)"></path></svg>
+<button type="button" onClick="{{g.s0.pick}}" style="position: absolute; left: 260px; top: 112px; width: 380px; height: 96px; box-sizing: border-box; text-align: left; font: inherit; color: #14161A; cursor: pointer; padding: 12px 16px; border-radius: 10px; border: {{g.s0.border}}; background: {{g.s0.bg}}; box-shadow: 0 1px 2px rgba(20,22,26,0.06)"><span style="display: block"><span style="display: flex; justify-content: space-between; gap: 8px; align-items: center"><b style="font-family: 'Space Grotesk', sans-serif; font-size: 16px">Début · déclencheur</b><span style="font-size: 12px; color: #5B6270">{{g.s0.cert}}</span></span><span style="display: block; margin-top: 6px; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: {{g.s0.nameColor}}">{{g.s0.brick}}</span><span style="display: block; margin-top: 6px; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-size: 11px; color: #5B6270">{{g.s0.io}}</span></span></button>
+<button type="button" onClick="{{g.s1.pick}}" style="position: absolute; left: 260px; top: 264px; width: 380px; height: 96px; box-sizing: border-box; text-align: left; font: inherit; color: #14161A; cursor: pointer; padding: 12px 16px; border-radius: 10px; border: {{g.s1.border}}; background: {{g.s1.bg}}; box-shadow: 0 1px 2px rgba(20,22,26,0.06)"><span style="display: block"><span style="display: flex; justify-content: space-between; gap: 8px; align-items: center"><b style="font-family: 'Space Grotesk', sans-serif; font-size: 16px">Plan</b><span style="font-size: 12px; color: #5B6270">{{g.s1.cert}}</span></span><span style="display: block; margin-top: 6px; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: {{g.s1.nameColor}}">{{g.s1.brick}}</span><span style="display: block; margin-top: 6px; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-size: 11px; color: #5B6270">{{g.s1.io}}</span></span></button>
+<button type="button" onClick="{{g.s2.pick}}" style="position: absolute; left: 260px; top: 416px; width: 380px; height: 96px; box-sizing: border-box; text-align: left; font: inherit; color: #14161A; cursor: pointer; padding: 12px 16px; border-radius: 10px; border: {{g.s2.border}}; background: {{g.s2.bg}}; box-shadow: 0 1px 2px rgba(20,22,26,0.06)"><span style="display: block"><span style="display: flex; justify-content: space-between; gap: 8px; align-items: center"><b style="font-family: 'Space Grotesk', sans-serif; font-size: 16px">Scénario</b><span style="font-size: 12px; color: #5B6270">{{g.s2.cert}}</span></span><span style="display: block; margin-top: 6px; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: {{g.s2.nameColor}}">{{g.s2.brick}}</span><span style="display: block; margin-top: 6px; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-size: 11px; color: #5B6270">{{g.s2.io}}</span></span></button>
+<button type="button" onClick="{{g.s3.pick}}" style="position: absolute; left: 260px; top: 568px; width: 380px; height: 96px; box-sizing: border-box; text-align: left; font: inherit; color: #14161A; cursor: pointer; padding: 12px 16px; border-radius: 10px; border: {{g.s3.border}}; background: {{g.s3.bg}}; box-shadow: 0 1px 2px rgba(20,22,26,0.06)"><span style="display: block"><span style="display: flex; justify-content: space-between; gap: 8px; align-items: center"><b style="font-family: 'Space Grotesk', sans-serif; font-size: 16px">Captation</b><span style="font-size: 12px; color: #5B6270">{{g.s3.cert}}</span></span><span style="display: block; margin-top: 6px; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: {{g.s3.nameColor}}">{{g.s3.brick}}</span><span style="display: block; margin-top: 6px; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-size: 11px; color: #5B6270">{{g.s3.io}}</span></span></button>
+<button type="button" onClick="{{g.s4.pick}}" style="position: absolute; left: 260px; top: 720px; width: 380px; height: 96px; box-sizing: border-box; text-align: left; font: inherit; color: #14161A; cursor: pointer; padding: 12px 16px; border-radius: 10px; border: {{g.s4.border}}; background: {{g.s4.bg}}; box-shadow: 0 1px 2px rgba(20,22,26,0.06)"><span style="display: block"><span style="display: flex; justify-content: space-between; gap: 8px; align-items: center"><b style="font-family: 'Space Grotesk', sans-serif; font-size: 16px">Montage</b><span style="font-size: 12px; color: #5B6270">{{g.s4.cert}}</span></span><span style="display: block; margin-top: 6px; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: {{g.s4.nameColor}}">{{g.s4.brick}}</span><span style="display: block; margin-top: 6px; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-size: 11px; color: #5B6270">{{g.s4.io}}</span></span></button>
+<button type="button" onClick="{{g.s5.pick}}" style="position: absolute; left: 260px; top: 872px; width: 380px; height: 128px; box-sizing: border-box; text-align: left; font: inherit; color: #14161A; cursor: pointer; padding: 12px 16px; border-radius: 10px; border: {{g.s5.border}}; background: {{g.s5.bg}}; box-shadow: 0 1px 2px rgba(20,22,26,0.06)"><span style="display: block"><span style="display: flex; justify-content: space-between; gap: 8px; align-items: center"><b style="font-family: 'Space Grotesk', sans-serif; font-size: 16px">Relecture</b><span style="font-size: 12px; color: #5B6270">{{g.s5.cert}}</span></span><span style="display: block; margin-top: 6px; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: {{g.s5.nameColor}}">{{g.s5.brick}}</span><span style="display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; padding: 2px 10px; background: #FFF4E5; border: 1px solid #F0B37E; border-radius: 999px; color: #8A3B00; font-family: 'JetBrains Mono', monospace; font-size: 12px"><span style="width: 7px; height: 7px; border-radius: 50%; background: #C2410C"></span>Gate · relecture formateur</span><span style="display: block; margin-top: 6px; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-size: 11px; color: #5B6270">{{g.s5.io}}</span></span></button>
+<button type="button" onClick="{{g.s8.pick}}" style="position: absolute; left: 260px; top: 1056px; width: 380px; height: 128px; box-sizing: border-box; text-align: left; font: inherit; color: #14161A; cursor: pointer; padding: 12px 16px; border-radius: 10px; border: {{g.s8.border}}; background: {{g.s8.bg}}; box-shadow: 0 1px 2px rgba(20,22,26,0.06)"><span style="display: block"><span style="display: flex; justify-content: space-between; gap: 8px; align-items: center"><b style="font-family: 'Space Grotesk', sans-serif; font-size: 16px">Publication LMS</b><span style="font-size: 12px; color: #5B6270">{{g.s8.cert}}</span></span><span style="display: block; margin-top: 6px; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: {{g.s8.nameColor}}">{{g.s8.brick}}</span><span style="display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; padding: 2px 10px; background: #FFF4E5; border: 1px solid #F0B37E; border-radius: 999px; color: #8A3B00; font-family: 'JetBrains Mono', monospace; font-size: 12px"><span style="width: 7px; height: 7px; border-radius: 50%; background: #C2410C"></span>Gate · écriture via validation</span><span style="display: block; margin-top: 6px; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-size: 11px; color: #5B6270">{{g.s8.io}}</span></span></button>
+<button type="button" onClick="{{g.s7.pick}}" style="position: absolute; left: 720px; top: 416px; width: 216px; height: 96px; box-sizing: border-box; text-align: left; font: inherit; color: #14161A; cursor: pointer; padding: 12px 16px; border-radius: 10px; border: {{g.s7.border}}; background: {{g.s7.bg}}; box-shadow: 0 1px 2px rgba(20,22,26,0.06)"><span style="display: block"><span style="display: flex; justify-content: space-between; gap: 8px; align-items: center"><b style="font-family: 'Space Grotesk', sans-serif; font-size: 16px">Quiz</b><span style="font-size: 12px; color: #5B6270">{{g.s7.cert}}</span></span><span style="display: block; margin-top: 6px; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: {{g.s7.nameColor}}">{{g.s7.brick}}</span><span style="display: block; margin-top: 6px; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-size: 11px; color: #5B6270">{{g.s7.io}}</span></span></button>
+<button type="button" onClick="{{g.s6.pick}}" style="position: absolute; left: 720px; top: 976px; width: 216px; height: 96px; box-sizing: border-box; text-align: left; font: inherit; color: #14161A; cursor: pointer; padding: 12px 16px; border-radius: 10px; border: {{g.s6.border}}; background: {{g.s6.bg}}; box-shadow: 0 1px 2px rgba(20,22,26,0.06)"><span style="display: block"><span style="display: flex; justify-content: space-between; gap: 8px; align-items: center"><b style="font-family: 'Space Grotesk', sans-serif; font-size: 16px">Finition</b><span style="font-size: 12px; color: #5B6270">{{g.s6.cert}}</span></span><span style="display: block; margin-top: 6px; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: {{g.s6.nameColor}}">{{g.s6.brick}}</span><span style="display: block; margin-top: 6px; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-size: 11px; color: #5B6270">{{g.s6.io}}</span></span></button>
+<div style="position: absolute; left: 260px; top: 1240px; width: 380px; height: 72px; box-sizing: border-box; padding: 12px 16px; border-radius: 10px; border: 1px solid #C9CED6; background: #FFFFFF; display: flex; align-items: center"><span><b style="font-family: 'Space Grotesk', sans-serif; font-size: 16px">Fin</b><br><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #5B6270">réponse dans le fil Teams</span></span></div>
+<div style="position: absolute; left: 48px; top: 140px; width: 168px; height: 40px; box-sizing: border-box; border-radius: 999px; border: 1px dashed #2F5BEA; background: #F5F8FF; display: flex; align-items: center; justify-content: center; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #1E3FB0">+ source</div>
+<div style="position: absolute; left: 462px; top: 1020px; width: 88px; text-align: center; font-size: 12px; line-height: 16px; background: #FFF4E5; border: 1px solid #F0B37E; border-radius: 999px; color: #8A3B00; font-family: 'JetBrains Mono', monospace; font-size: 12px; padding: 1px 0">approuvée</div>
+<div style="position: absolute; left: 128px; top: 856px; width: 72px; text-align: center; font-size: 12px; line-height: 16px; background: #FFF4E5; border: 1px solid #F0B37E; border-radius: 999px; color: #8A3B00; font-family: 'JetBrains Mono', monospace; font-size: 12px; padding: 1px 0">révision</div>
+<div style="position: absolute; left: 690px; top: 284px; width: 96px; text-align: center; font-size: 12px; line-height: 16px; background: #FFFFFF; border: 1px solid #C9CED6; border-radius: 999px; font-family: 'JetBrains Mono', monospace; font-size: 12px; padding: 1px 0">en parallèle</div>
+</div>
+</div>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{isYaml}}" hint-placeholder-val="{{ false }}">
+<pre class="card" style="margin: 0; padding: 18px; font-family: 'JetBrains Mono', monospace; font-size: 12.5px; line-height: 1.6; overflow-x: auto; white-space: pre; color: #14161A">{{yaml}}</pre>
+</sc-if>
+<sc-if value="{{isChat}}" hint-placeholder-val="{{ false }}">
+<div class="card" style="padding: 18px; display: flex; flex-direction: column; gap: 12px; font-size: 14px; line-height: 1.5">
+<div style="align-self: flex-end; max-width: 75%; background: #2F5BEA; color: #fff; padding: 10px 14px; border-radius: 12px 12px 2px 12px">Quand quelqu'un me demande une formation dans Teams, je veux une vidéo de démo filmée sur la recette ERP, sous-titrée, que je relis avant publication dans le LMS.</div>
+<div style="align-self: flex-start; max-width: 80%; background: #F1F2F4; padding: 10px 14px; border-radius: 12px 12px 12px 2px">J'ai pris la recette <b>module-vidéo</b> et rempli 8 slots sur 9. Il reste le slot <b>Quiz</b> : voulez-vous <b>step/quiz-qti</b> (certifiée) ? La publication LMS passe en <b>via-gate</b>, car c'est imposé au niveau Personnel.</div>
+<div style="display: flex; gap: 8px"><label for="ask" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Message à l'assistant</label><input id="ask" placeholder="Décrivez ce que vous voulez automatiser…" style="flex: 1; padding: 9px 12px; border: 1px solid #DDE1E7; border-radius: 8px; font: inherit"><button type="button" style="padding: 9px 14px; border-radius: 8px; border: none; background: #14161A; color: #fff; font: inherit; cursor: pointer">Envoyer</button></div>
+</div>
+</sc-if>
+</section>
+<aside style="flex: 1 1 300px; max-width: 360px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+<section class="card" style="padding: 16px; display: flex; flex-direction: column; gap: 10px">
+<div style="font-size: 12px; color: #5B6270; text-transform: uppercase; letter-spacing: 0.04em; font-weight: 600">Slot · {{sel.slot}}</div>
+<h2 style="margin: 0; font-size: 17px">{{sel.brick}}</h2>
+<div style="font-size: 13px; color: #3D4350; line-height: 1.5">{{sel.detail}}</div>
+<div style="display: flex; flex-direction: column; gap: 6px; font-size: 13px">
+<sc-for list="{{sel.params}}" as="p" hint-placeholder-count="2">
+<div style="display: flex; justify-content: space-between; gap: 8px; padding: 7px 10px; background: #F6F7F9; border-radius: 6px"><span style="color: #5B6270">{{p.k}}</span><b style="text-align: right">{{p.v}}</b></div>
+</sc-for>
+</div>
+<div style="font-size: 12px; color: #5B6270">Effets : <b style="color: #14161A">{{sel.effects}}</b></div>
+</section>
+<section class="card" style="padding: 16px; display: flex; flex-direction: column; gap: 10px; font-size: 13px">
+<h2 style="margin: 0; font-size: 16px">Validation</h2>
+<div style="display: flex; gap: 8px"><span style="color: #15803D; font-weight: 600">✓</span><span>8 emboîtements valides (entrées / sorties)</span></div>
+<div style="display: flex; gap: 8px"><span style="color: #15803D; font-weight: 600">✓</span><span>tool/premiere-pro → runner « poste-alice » (Windows) trouvé</span></div>
+<div style="display: flex; gap: 8px"><span style="color: #15803D; font-weight: 600">✓</span><span>Politique RGPD héritée du métier Formation (non retirable)</span></div>
+<div style="display: flex; gap: 8px"><span style="color: #C2410C; font-weight: 600">!</span><span><b>USN-W210</b> connector/lms : l'écriture directe est interdite au niveau Personnel, le mode via-gate est appliqué</span></div>
+<div style="display: flex; gap: 8px"><span style="color: #B42318; font-weight: 600">×</span><span><b>USN-K101</b> Slot Quiz vide : il attend Document(plan) → Artifact(quiz)</span></div>
+</section>
+</aside>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1260}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { cat: 'Outils', mode: 'canvas', sel: 3 }; }
+  renderVals() {
+    const C = {
+      Sources: [['source/teams', 'certifiée', 'Bot @Factory + cartes adaptatives', '→ Message'], ['source/datadog', 'certifiée', 'Alertes regroupées par moniteur', '→ Signal'], ['source/erp-interne', 'équipe', 'Lecture incrémentale (curseur)', '→ BusinessRecord']],
+      Connecteurs: [['connector/lms', 'certifiée', 'Catalogue de modules, publication', 'Artifact → BusinessRecord'], ['connector/azure-devops', 'certifiée', 'Boards, Repos, Pipelines', 'WorkItem ⇄ CodeChange'], ['connector/erp-interne', 'certifiée', 'Achats, notes de frais', 'BusinessRecord']],
+      Outils: [['tool/playwright-recorder', 'certifiée', 'Navigue, capture et filme une app web', '→ Artifact(video/webm)'], ['tool/ffmpeg', 'certifiée', 'Montage, encodage, proxies', 'Artifact → Artifact'], ['tool/whisper', 'certifiée', 'Transcription et sous-titres', 'Artifact → Artifact(vtt)'], ['tool/premiere-pro', 'expérimentale', 'Scripting sur le poste, sinon passage de main', 'Artifact(otio) → Artifact(mp4)']],
+      Workers: [['worker/ingenieur-pedagogique', 'équipe', 'Objectifs, séquences, durée', 'Message → Document'], ['worker/scenariste-demo', 'équipe', 'Script de démo et voix off', 'Document → Document']],
+      Étapes: [['step/montage-auto', 'certifiée', 'Assemble captures, voix et sous-titres', 'Artifact → Artifact'], ['step/quiz-qti', 'certifiée', 'Quiz lié aux objectifs', 'Document → Artifact(quiz)']],
+      Gates: [['gate/relecture-artefact', 'certifiée', 'Lecteur + commentaires horodatés', 'Artifact → Approval'], ['gate/quatre-yeux', 'certifiée', 'Deux approbateurs distincts', '… → Approval']],
+      Scorers: [['scorer/coherence-pedagogique', 'équipe', 'Objectifs couverts, durée', 'juge multimodal']],
+      Politiques: [['policy/rgpd-pii', 'certifiée', 'Floutage et rétention', 'imposée par le métier']],
+    };
+    const certStyle = { 'certifiée': ['#E7F5EC', '#15633A'], 'équipe': ['#E8EEFD', '#1E3FB0'], 'expérimentale': ['#FFF4E5', '#8A3B00'] };
+    const cats = Object.keys(C).map((k) => ({ label: k, bg: k === this.state.cat ? '#14161A' : '#F1F2F4', fg: k === this.state.cat ? '#ffffff' : '#3D4350', pick: () => this.setState({ cat: k }) }));
+    const bricks = C[this.state.cat].map(([name, cert, desc, io]) => ({ name, cert, desc, io, certBg: certStyle[cert][0], certFg: certStyle[cert][1] }));
+    const S = [
+      { slot: 'Déclencheur', brick: 'source/teams@1.4', sub: 'mention « @Factory formation … »', in: '—', out: 'Message', detail: 'Démarre une tâche quand quelqu’un demande une formation au bot dans Teams.', params: [['Canaux', '#formation, chats'], ['Confiance', 'internal-user']], effects: 'lecture' },
+      { slot: 'Plan', brick: 'worker/ingenieur-pedagogique@1.1', sub: 'modèle par défaut de la factory', in: 'Message', out: 'Document(plan)', detail: 'Définit les objectifs pédagogiques, les séquences et la durée cible.', params: [['Modèle', 'hérité (workerDefaults)'], ['Durée cible', '6 min']], effects: 'lecture' },
+      { slot: 'Scénario', brick: 'worker/scenariste-demo@1.0', sub: 'script + texte de voix off', in: 'Document(plan)', out: 'Document(script)', detail: 'Écrit le pas-à-pas de la démo et le texte des sous-titres.', params: [['Langue', 'FR'], ['Ton', 'tutoriel, vouvoiement']], effects: 'lecture' },
+      { slot: 'Captation', brick: 'step/captation-playwright@1.2', sub: 'utilise tool/playwright-recorder', in: 'Document(script)', out: 'Artifact(video/webm)', detail: 'Rejoue le script dans un navigateur et filme la démo, sur l’environnement de recette uniquement.', params: [['Hôte cible', 'erp-recette.interne'], ['Résolution', '1920×1080'], ['Runner', 'cloud Linux']], effects: 'lecture (réseau limité à l’hôte cible)' },
+      { slot: 'Montage', brick: 'step/montage-auto@1.3', sub: 'ffmpeg + whisper', in: 'Artifact(video)', out: 'Artifact(mp4, vtt, otio)', detail: 'Coupe les temps morts, ajoute les sous-titres et produit une timeline importable dans Premiere.', params: [['Sous-titres', 'incrustés + VTT'], ['Proxies', 'oui']], effects: 'aucun' },
+      { slot: 'Relecture', brick: 'gate/relecture-artefact@1.0', sub: 'approbateur : vous', in: 'Artifact(mp4)', out: 'Approval', detail: 'Lecteur vidéo avec commentaires horodatés ; « révision » renvoie au montage.', params: [['Canal', 'web + Teams'], ['Expiration', '5 jours']], effects: 'aucun' },
+      { slot: 'Finition', brick: 'step/finition-premiere@0.3', sub: 'tool/premiere-pro · optionnel', in: 'Artifact(otio)', out: 'Artifact(mp4)', detail: 'Ouvre la timeline dans Premiere sur votre poste. Si le poste est hors ligne, la timeline et les rushes vous sont livrés.', params: [['Placement', 'poste-alice (Windows)'], ['Repli', 'passage de main']], effects: 'aucun' },
+      { slot: 'Quiz', brick: 'Slot vide', sub: 'Déposez une brique ici', in: 'Document(plan)', out: 'Artifact(quiz)', detail: 'Ce slot attend une étape qui transforme le plan en quiz. Suggestion : step/quiz-qti.', params: [], effects: '—', empty: true },
+      { slot: 'Publication', brick: 'step/publication-lms@1.0', sub: 'connector/lms · via-gate', in: 'Approval + Artifact', out: 'BusinessRecord(lms.Module)', detail: 'Crée ou met à jour le module dans le LMS, la source de vérité. L’écriture passe par une gate (niveau Personnel).', params: [['Mode d’écriture', 'via-gate (imposé)'], ['Catalogue', 'Finance / Outils']], effects: 'écriture dans la source de vérité' },
+    ];
+    const slots = S.map((s, i) => {
+      const on = i === this.state.sel;
+      return {
+        slot: s.slot, brick: s.brick, sub: s.sub, inLabel: s.in, outLabel: s.out, hasNext: i < S.length - 1,
+        border: on ? '2px solid #2F5BEA' : (s.empty ? '2px dashed #C2410C' : '1px solid #DDE1E7'),
+        bg: on ? '#F5F8FF' : (s.empty ? '#FFF8F1' : '#ffffff'),
+        nameColor: s.empty ? '#8A3B00' : '#14161A',
+        pick: () => this.setState({ sel: i }),
+      };
+    });
+    const g = {};
+    S.forEach((x, i) => {
+      const on = i === this.state.sel;
+      g['s' + i] = {
+        brick: x.brick, io: x.in + '  →  ' + x.out, cert: x.empty ? 'slot vide' : (x.sub || ''),
+        border: on ? '2px solid #2F5BEA' : (x.empty ? '2px dashed #B42318' : '1px solid #C9CED6'),
+        bg: on ? '#F5F8FF' : (x.empty ? '#FFF5F4' : '#FFFFFF'),
+        nameColor: x.empty ? '#B42318' : '#3D4350',
+        pick: () => this.setState({ sel: i }),
+      };
+    });
+    const cur = S[this.state.sel];
+    const modes = [['canvas', 'Canvas'], ['yaml', 'YAML'], ['chat', 'Assistant']].map(([k, label]) => ({
+      label, bg: k === this.state.mode ? '#ffffff' : 'transparent', fg: k === this.state.mode ? '#14161A' : '#5B6270', pick: () => this.setState({ mode: k }),
+    }));
+    const yaml = [
+      'usine: "0.1"', 'kind: flux', 'name: formation-alice', 'tier: personal', 'recipe: recipe/module-video@^1', 'bricks:',
+      '  - use: source/teams@^1', '  - use: connector/lms@^1', '    params: { writeMode: via-gate }',
+      '  - use: tool/playwright-recorder@^1', '    params: { targetHost: erp-recette.interne }',
+      '  - use: tool/ffmpeg@^6', '  - use: tool/whisper@^1', '  - use: tool/premiere-pro@^0.3', 'slots:',
+      '  plan: worker/ingenieur-pedagogique@^1', '  scenario: worker/scenariste-demo@^1', '  captation: step/captation-playwright@^1',
+      '  montage: step/montage-auto@^1', '  relecture: gate/relecture-artefact@^1', '  finition: step/finition-premiere@^0.3',
+      '  quiz: null            # USN-K101 : slot vide', '  publication: step/publication-lms@^1', 'policies: [policy/rgpd-pii@^1]   # héritée',
+    ].join('\n');
+    return {
+      cats, bricks, slots, modes, yaml, g,
+      isCanvas: this.state.mode === 'canvas', isYaml: this.state.mode === 'yaml', isChat: this.state.mode === 'chat',
+      sel: { slot: cur.slot, brick: cur.brick, detail: cur.detail, effects: cur.effects, params: cur.params.map(([k, v]) => ({ k, v })) },
+    };
+  }
+}
+</script>
+</body>
+</html>
